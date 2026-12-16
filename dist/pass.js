@@ -1,0 +1,76 @@
+const W=1440,H=680,cut=1140
+const shape = new Path2D()
+shape.roundRect(0,0,W,H,36)
+for (const y of [0,H]) {shape.moveTo(cut+31,y);shape.arc(cut,y,31,0,2*Math.PI)}
+function makePass(back,logo,car){
+ const c=document.createElement('canvas')
+ c.width=W;c.height=H
+ const ctx=c.getContext('2d')
+ const yellow='#ffda00'
+ ctx.clip(shape,'evenodd')
+ ctx.fillStyle='#080809';ctx.fillRect(0,0,W,H)
+ ctx.save();ctx.beginPath();ctx.rect(0,0,cut,H);ctx.clip()
+ if(!back){
+  ctx.drawImage(car,-128,90,1276,580)
+  const fade=ctx.createLinearGradient(0,0,1100,0)
+  fade.addColorStop(0,'#050506');fade.addColorStop(.44,'#050506f5');fade.addColorStop(.8,'#05050611');fade.addColorStop(1,'#05050611')
+  ctx.fillStyle=fade;ctx.fillRect(0,0,W,H)
+ }else{
+  ctx.strokeStyle='#ffffff14';ctx.lineWidth=3
+  for(let x=850;x<1550;x+=34){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x-330,H);ctx.stroke()}
+ }
+ ctx.restore()
+ const print=(s,x,y,size,color='#fff',font='Barlow')=>{
+   ctx.font='700 '+size+'px '+font
+   ctx.fillStyle=color;ctx.fillText(s,x,y)
+ }
+ ctx.globalCompositeOperation='screen';ctx.drawImage(logo,256,65,1090,355,60,48,234,76);ctx.globalCompositeOperation='source-over'
+ print('W O R K S H O P',814,100,29,yellow,'Manrope')
+ ctx.fillStyle='#ffffff42';ctx.fillRect(64,163,1012,2)
+ if(!back){
+  print('NEGOCIADORES',58,316,104)
+  print('DE SUCESSO',58,424,104,yellow)
+  print('INGRESSO INDIVIDUAL',64,596,28,'#f1f1f1','Manrope')
+ }else{
+  print('ANTES DO LEILÃO',58,310,104,yellow)
+  print('Avalie o veículo e os documentos.',64,397,40,'#fff','Manrope')
+  print('Calcule o custo total da compra.',64,466,40,'#fff','Manrope')
+  print('Defina o valor da sua proposta.',64,535,40,'#fff','Manrope')
+ }
+ ctx.fillStyle='#f0eee6';ctx.fillRect(cut,0,W-cut,H)
+ ctx.strokeStyle='#777';ctx.lineWidth=3;ctx.setLineDash([11,11]);ctx.beginPath();ctx.moveTo(cut,25);ctx.lineTo(cut,H-25);ctx.stroke()
+ ctx.fillStyle='#0b0b0b'
+ for(let y=64,k=0;y<431;k++){const h=[4,7,2,5,3,8,2,2,6,9,4][k%11];ctx.fillRect(cut+49,y,202,h);y+=h+3+k%5}
+ ctx.textAlign='center'
+ print('C D A  E L I T E',1290,484,24,'#111','Manrope')
+ print('R$ 27,90',1290,595,62,'#090909')
+ return c
+}
+export async function setup(){
+ const pass=document.querySelector('#pass'),btn=document.querySelector('#flip'),label=btn.querySelector('span')
+ const logo=document.querySelector('.logo img'),car=new Image()
+ car.src=matchMedia('(max-width:760px)').matches?'assets/auto-sm.webp':'assets/auto.webp'
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+ await Promise.all([document.fonts.load('700 64px Barlow'),document.fonts.load('700 32px Manrope'),logo.decode(),car.decode()])
+ const front=makePass(false,logo,car),back=makePass(true,logo,car)
+ pass.replaceChildren(front,back)
+ for(const c of [front,back]){c.style.cssText='width:86%;height:auto;left:7%;top:16.8%;transform:rotate(-7deg)'}
+ let flipped=false,engine=null
+ function fallback(){front.hidden=flipped;back.hidden=!flipped}
+ fallback()
+ function flip(){
+  flipped=!flipped
+  label.textContent=flipped?'Ver frente':'Virar ingresso'
+  pass.setAttribute('aria-pressed',String(flipped))
+  pass.setAttribute('aria-label',flipped?'Ver frente do ingresso':'Virar ingresso do workshop')
+  if(engine)engine.flip(flipped);else fallback()
+ }
+ pass.onclick=btn.onclick=flip
+ function restore(){engine=null;pass.replaceChildren(front,back);fallback()}
+ try{
+   const {start}=await import('./three-pass.js')
+   engine=start({front,back,pass,reduce,flipped})
+   pass.dataset.render='three'
+   engine.resize()
+ }catch{restore()}
+}

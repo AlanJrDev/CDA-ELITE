@@ -1,0 +1,12 @@
+{
+  "name": "cda-elite",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "three": "0.180.0",
+    "esbuild": "0.25.11"
+  },
+  "scripts": {
+    "build:ticket": "esbuild src/three-pass.js --bundle --minify --format=esm --outfile=dist/three-pass.js"
+  }
+}
