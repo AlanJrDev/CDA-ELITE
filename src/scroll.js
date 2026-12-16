@@ -19,6 +19,14 @@ syncScroll()
 reduced.addEventListener('change', syncScroll)
 new MutationObserver(syncScroll).observe(dialog, { attributes: true, attributeFilter: ['open'] })
 
+// Cancelar a inércia anterior ao selecionar um relato por toque ou indicador.
+document.addEventListener('story-seek', event => {
+  if (!scroll || dialog.open) return
+  event.preventDefault()
+  scroll.resize()
+  scroll.scrollTo(event.detail, { immediate: true })
+})
+
 document.addEventListener('click', event => {
   if (!scroll || event.defaultPrevented || event.button !== 0 ||
       event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return

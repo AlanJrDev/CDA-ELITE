@@ -76,7 +76,58 @@
 
 /* Cena em camadas. A largura do palco também limita a altura em notebooks. */
 .hero { position: relative; text-align: center; padding-bottom: clamp(36px,4vw,72px) }
-.visual { pointer-events: none; overflow: clip }
+.visual {
+  position: relative;
+  pointer-events: none;
+  overflow: clip;
+  mask-image: linear-gradient(#000 87%, transparent);
+}
+.hero-rails {
+  position: absolute;
+  inset: 31% 0 0;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  background: radial-gradient(ellipse 54% 35% at 0% 48%,#ffba001c,transparent),
+              radial-gradient(ellipse 54% 35% at 100% 48%,#ffba001c,transparent);
+  mask-image: linear-gradient(transparent,#000 23% 78%,transparent);
+}
+.hero-rails svg {
+  width: 37%;
+  height: 100%;
+  fill: none;
+  stroke: #ffbc00;
+  stroke-width: 1.6;
+  mask-image: linear-gradient(90deg,#000 10%,#0009 55%,transparent 97%);
+  filter: drop-shadow(0 0 4px #ffbf00) drop-shadow(0 0 11px #ff9500);
+}
+.hero-rails svg:last-child { transform: scaleX(-1) }
+.rail-current {
+  stroke: #fff9ce;
+  stroke-width: 3;
+  stroke-dasharray: 100 320;
+  animation: pulse-line 2.6s linear infinite;
+}
+@keyframes pulse-line { to { stroke-dashoffset: 420 } }
+.portal {
+  position: absolute;
+  inset: 0;
+  background: center / 100% 100% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2100 700'%3E%3Cpath d='M434 458 570 224 660 142H1440L1530 224 1666 458' fill='none' stroke='%23ffdc00' stroke-width='5'/%3E%3C/svg%3E");
+  transform-origin: 50% 65%;
+  filter: drop-shadow(0 0 5px #ffb000);
+  animation: portal-rush 3.6s linear infinite;
+}
+@keyframes portal-rush {
+  0% { transform: scale(.44); opacity: 0 }
+  35% { opacity: .95 }
+  100% { transform: scale(1.48); opacity: 0 }
+}
+@media (max-width:760px) {
+  .hero-rails { top: 36%; opacity: .7 }
+  .hero-rails svg { width: 15%; mask-image: linear-gradient(90deg,#000,transparent 85%) }
+  .hero-copy p { text-shadow: 0 0 4px #000, 0 0 8px #000 }
+  .rail-current { stroke-width: 6 }
+}
 .stage {
   position: relative;
   width: min(100%, max(1080px, 162svh), 1620px);
@@ -167,7 +218,7 @@
 #motion svg { width: 16px; stroke-width: 3 }
 #motion path:last-child, .paused #motion path:first-child { display: none }
 .paused #motion path:last-child { display: block }
-:is(.paused,.offscreen) :is(.neon,.bill,.track), :is(.paused,.offscreen) .tape::after { animation-play-state: paused }
+:is(.paused,.offscreen) :is(.neon,.portal,.rail-current,.bill,.track), :is(.paused,.offscreen) .tape::after { animation-play-state: paused }
 @media (prefers-reduced-motion:reduce) { #motion { display: none } }
 
 /* O texto percorre o plano local. A faixa inteira recebe perspectiva e relevo. */

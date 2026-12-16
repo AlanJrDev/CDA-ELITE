@@ -26,7 +26,9 @@ Edite a lista `RELATOS` de `dist/config.js`. Cada item usa `titulo`, `resumo`, `
 }
 ```
 
-Use caminhos relativos à pasta `dist/` ou URLs HTTPS diretas de mídia. O player nativo aceita MP4 e legendas WebVTT. Prefira hospedar as legendas no próprio site. Só o cartão selecionado monta um player, sem reprodução automática. A troca de cartão interrompe a reprodução. Use as setas, os indicadores, o arrasto ou a rolagem horizontal. No mouse, Shift + roda também avança.
+Use caminhos relativos à pasta `dist/` ou URLs HTTPS diretas de mídia. O player nativo aceita MP4 e legendas WebVTT. Prefira hospedar as legendas no próprio site. Só o cartão selecionado monta um player, sem reprodução automática. A troca de cartão interrompe a reprodução.
+
+Ao chegar ao centro da tela, os relatos avançam na horizontal com a rolagem da página. Depois do último, o convite para o workshop aparece no centro e a rolagem vertical continua. Rolar para cima inverte a sequência. Também é possível usar os indicadores, arrastar, rolar na horizontal ou usar as setas do teclado com o foco na seção. Quando a tela é baixa demais ou a preferência por movimento reduzido está ativa, a seção permanece no fluxo normal e os controles manuais continuam disponíveis.
 
 ## Manutenção
 

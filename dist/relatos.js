@@ -6,7 +6,11 @@ function setupStories(section, items) {
   }
   const deck = section.querySelector('.story-deck')
   const track = deck.querySelector('.story-track')
-  const lines = deck.querySelector('.story-lines')
+  const pin = section.querySelector('.story-pin')
+  const title = section.querySelector('h2')
+  const finale = deck.querySelector('.story-finale')
+  const trail = pin.querySelector('.light-trail')
+  const grid = pin.querySelector('.light-grid')
   const controls = section.querySelector('.story-controls')
   const dots = controls.querySelector('.story-dots')
   const status = section.querySelector('.story-status')
@@ -14,7 +18,11 @@ function setupStories(section, items) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const motion = () => !reduced.matches && !document.body.classList.contains('paused')
   const number = n => String(n).padStart(2, '0')
-  let current = 0
+  let current = -1
+  let displayed = -1
+  let pinned = false
+  let frame = 0
+  let lastShift
   let player
 
   // Montar o player apenas na seleção atual, sem baixar todos os vídeos.
@@ -71,7 +79,7 @@ function setupStories(section, items) {
     dot.type = 'button'
     for (const button of [pick, dot]) {
       button.setAttribute('aria-label', 'Mostrar relato ' + label)
-      button.onclick = () => move(offset(index))
+      button.onclick = () => seek(index)
     }
     card.setAttribute('aria-label', label)
     dots.append(dot)
@@ -79,40 +87,102 @@ function setupStories(section, items) {
     return { card, dot, pick }
   })
 
-  // Posição relativa pelo caminho mais curto, inclusive na passagem do último ao primeiro.
-  function offset(index) {
-    const distance = (index - current + count) % count
+  const lastDot = document.createElement('button')
+  lastDot.type = 'button'
+  lastDot.setAttribute('aria-label', 'Mostrar convite para o workshop')
+  lastDot.onclick = () => seek(count)
+  dots.append(lastDot)
+  controls.hidden = false
+
+  // As miniaturas continuam simétricas. A sequência é finita e termina no convite.
+  function offset(index, selected) {
+    const distance = (index - selected + count) % count
     return distance > count / 2 ? distance - count : distance
   }
-  function move(step) {
-    if (!step || count < 2) return
-    current = (current + step + count) % count
-    render(Math.sign(step))
-  }
-  function render(direction) {
+  function render(index) {
+    if (index === current) return
+    const direction = current === -1 ? 0 : Math.sign(index - current)
+    current = index
+    const selected = Math.min(current, count - 1)
+    const atEnd = current === count
+    lastDot.setAttribute('aria-current', String(atEnd))
+    finale.inert = !atEnd
+    track.inert = atEnd
+    // A troca sempre se completa, mesmo quando a roda para entre duas posições.
+    pin.classList.toggle('at-end', atEnd)
+    if (atEnd) player?.pause()
     cards.forEach(({ card, dot, pick }, index) => {
-      const slot = offset(index)
+      const slot = offset(index, selected)
       const old = Number(card.dataset.slot)
       // Ao contornar o carrossel, a miniatura reaparece na borda oposta.
       card.classList.toggle('recycled', !direction || (slot - old) * direction > 0)
       card.dataset.slot = Math.abs(slot) > 2 ? 'out' : String(slot)
       card.setAttribute('aria-hidden', String(slot !== 0))
-      dot.setAttribute('aria-current', String(slot === 0))
+      dot.setAttribute('aria-current', String(!atEnd && slot === 0))
       pick.hidden = slot === 0
     })
-    const { card } = cards[current]
-    selectMedia(card, items[current])
-    if (!direction) return
-    status.textContent = card.getAttribute('aria-label')
-    if (!motion()) return
-    const timing = { duration: 580, easing: 'cubic-bezier(.22,1,.36,1)' }
-    for (const el of [lines, card.querySelector('.story-copy')]) {
-      el.getAnimations().forEach(animation => animation.cancel())
-      const travel = direction * (el === lines ? 105 : 60)
-      el.animate([{ transform: 'translateX(' + travel + 'px)', opacity: .05 },
-        { transform: 'translateX(0)', opacity: 1 }], timing)
+    const { card } = cards[selected]
+    if (displayed !== selected) {
+      selectMedia(card, items[selected])
+      displayed = selected
+    }
+    if (direction) status.textContent = atEnd ? 'Ingresso do workshop por R$ 27,90' : card.getAttribute('aria-label')
+    if (direction && !atEnd && motion()) {
+      const copy = card.querySelector('.story-copy')
+      copy.getAnimations().forEach(animation => animation.cancel())
+      copy.animate([{ transform: 'translateX(' + direction * 70 + 'px)', opacity: .05 },
+        { transform: 'translateX(0)', opacity: 1 }], { duration: 580, easing: 'cubic-bezier(.22,1,.36,1)' })
     }
   }
+
+  // A posição vertical é a única fonte de progresso. O sticky solta naturalmente
+  // nas duas extremidades, inclusive com toque, barra de rolagem ou Page Down.
+  const lead = .2
+  const steps = lead + count + .5
+  const clamp = value => Math.max(0, Math.min(count, value))
+  function paint(progress) {
+    const p = clamp(progress)
+    render(Math.round(p))
+    const shift = motion() ? p / count : 0
+    if (shift === lastShift) return
+    lastShift = shift
+    trail.style.transform = 'translate3d(' + (-34 * shift) + '%,0,0)'
+    grid.style.transform = 'translate3d(' + (-23 * shift) + '%,0,0)'
+  }
+  function readScroll() {
+    frame = 0
+    if (!pinned) return
+    const rect = section.getBoundingClientRect()
+    const distance = rect.height - pin.offsetHeight
+    if (distance > 0) paint(-rect.top / distance * steps - lead)
+  }
+  function onScroll() {
+    if (pinned && !frame) frame = requestAnimationFrame(readScroll)
+  }
+  function layout() {
+    const space = Math.max(title.offsetHeight + parseFloat(getComputedStyle(title).marginBottom),
+      controls.offsetHeight + parseFloat(getComputedStyle(controls).marginTop))
+    // Em telas muito baixas ou com zoom, nunca cortar o texto ou prender o usuário.
+    pinned = !reduced.matches && deck.offsetHeight + 2 * space <= window.innerHeight + 1
+    section.classList.toggle('pinned', pinned)
+    section.style.setProperty('--runway', 'calc(' + steps + ' * clamp(250px,42svh,420px))')
+    if (pinned) readScroll()
+    else paint(Math.max(0, current))
+  }
+  function seek(index) {
+    const next = clamp(index)
+    if (next === current) return
+    if (!pinned) {
+      paint(next)
+      return
+    }
+    const rect = section.getBoundingClientRect()
+    const target = window.scrollY + rect.top + (next + lead) / steps * (rect.height - pin.offsetHeight)
+    const request = new CustomEvent('story-seek', { detail: target, cancelable: true })
+    if (document.dispatchEvent(request)) window.scrollTo({ top: target, behavior: 'instant' })
+    readScroll()
+  }
+  function move(step) { seek(current + step) }
   // Reservar o espaço antes de calcular as âncoras do Lenis. Só as capas são adiadas.
   function loadCovers() {
     cards.forEach(({card}, i) => { card.querySelector('img').src = items[i].capa })
@@ -125,23 +195,27 @@ function setupStories(section, items) {
     }, {rootMargin: '450px'})
     observer.observe(deck)
   } else loadCovers()
-  render(0)
-  if (count === 1) return
-  controls.hidden = false
-  controls.querySelector('.story-prev').onclick = () => move(-1)
-  controls.querySelector('.story-next').onclick = () => move(1)
+  layout()
+  window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('resize', layout)
+  reduced.addEventListener('change', layout)
+  if ('ResizeObserver' in window) {
+    const size = new ResizeObserver(layout)
+    size.observe(deck)
+    size.observe(title)
+  }
   section.addEventListener('keydown', event => {
     if (event.target.closest('video') || event.altKey || event.ctrlKey || event.metaKey) return
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
     event.preventDefault()
     move(event.key === 'ArrowLeft' ? -1 : 1)
-    if (dots.contains(event.target)) cards[current].dot.focus({ preventScroll: true })
+    if (dots.contains(event.target)) dots.children[current].focus({ preventScroll: true })
   })
 
   // A página conserva o gesto vertical. Só capturamos o ponteiro após detectar arrasto horizontal.
   let drag
   deck.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0 || event.target.closest('video')) return
+    if (!event.isPrimary || event.button !== 0 || event.target.closest('video,a')) return
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY, dx: 0 }
   })
   deck.addEventListener('pointermove', event => {
@@ -154,7 +228,7 @@ function setupStories(section, items) {
       deck.classList.add('dragging')
     }
     drag.dx = dx
-    if (motion()) track.style.transform = 'translateX(' + Math.max(-96, Math.min(dx * .6, 96)) + 'px)'
+    if (motion()) deck.style.translate = Math.max(-96, Math.min(dx * .6, 96)) + 'px'
   })
   function release(event) {
     // O toque começa capturado pela imagem. A transferência para o deck também emite este evento.
@@ -163,7 +237,7 @@ function setupStories(section, items) {
     const dx = drag.dx
     drag = null
     deck.classList.remove('dragging')
-    track.style.transform = ''
+    deck.style.translate = ''
     if (event.type === 'pointerup' && Math.abs(dx) >= 32) move(dx < 0 ? 1 : -1)
   }
   for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) deck.addEventListener(name, release)

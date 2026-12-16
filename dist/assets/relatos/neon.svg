@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" fill="none">
+  <defs>
+    <path id="rails" d="M-4 164H110L194 80H528L685 237H914L987 164H1204M-4 212H142L228 126H374M736 281H944L1013 212H1204M-4 528H191L291 428H421L600 607H821L900 528H1204M-4 580H214L292 502H372M809 647H850L917 580H1204"/>
+    <linearGradient id="power">
+      <stop stop-color="#ffbd00"/>
+      <stop offset=".18" stop-color="#fffbe8"/>
+      <stop offset=".56" stop-color="#ffad00"/>
+      <stop offset=".86" stop-color="#fff68c"/>
+      <stop offset="1" stop-color="#ffbd00"/>
+    </linearGradient>
+  </defs>
+  <use href="#rails" stroke="#ff9500" stroke-width="24" opacity=".06"/>
+  <use href="#rails" stroke="#ffbd00" stroke-width="9" opacity=".14"/>
+  <use href="#rails" stroke="url(#power)" stroke-width="2.5"/>
+  <path d="M0 270H305L441 406H749L835 320H1200M0 480H143L245 378H696L922 604H1200" stroke="#ffc800" stroke-opacity=".24"/>
+  <path d="M200 102H350M754 257H930M88 551H197M757 626H831M1046 188H1153" stroke="#ffe200" stroke-width="5" stroke-dasharray="4 9"/>
+  <g fill="#fff4a6">
+    <circle cx="374" cy="126" r="5"/><circle cx="736" cy="281" r="5"/>
+    <circle cx="372" cy="502" r="5"/><circle cx="809" cy="647" r="5"/>
+  </g>
+</svg>

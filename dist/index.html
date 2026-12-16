@@ -34,6 +34,15 @@
 </header>
 <main id="conteudo">
 <section class="hero" aria-labelledby="title">
+<div class="hero-rails" aria-hidden="true">
+  <svg viewBox="0 0 500 360" preserveAspectRatio="none">
+    <path id="hero-rail" d="M-10 32 125 98H305L490 172M-10 70 138 124H242L474 182M-10 294 148 221H283L473 192M-10 350 176 251H251L463 202"/>
+    <use href="#hero-rail" class="rail-current"/>
+  </svg>
+  <svg viewBox="0 0 500 360" preserveAspectRatio="none">
+    <use href="#hero-rail"/><use href="#hero-rail" class="rail-current"/>
+  </svg>
+</div>
 <div class="visual" role="img" aria-label="Renan entre um Jetta GLI grafite e um Golf GTI amarelo, em um túnel de neon">
   <div class="stage">
     <div class="tunnel">
@@ -42,6 +51,7 @@
         <path id="beam" d="M820 270 775 310 704 449 M661 146 574 225 440 450 M480 302 0 193 M465 390 0 344 M572 459 0 505"/>
         <use href="#beam" transform="translate(2100 0) scale(-1 1)"/>
       </svg>
+      <div class="portal"></div>
     </div>
     <img class="bill distant" src="assets/hero/nota.webp" alt="" width="224" height="112">
     <img class="bill far" src="assets/hero/nota.webp" alt="" width="224" height="112">
@@ -82,10 +92,17 @@
 </div>
 </section>
 <section id="relatos" class="stories" aria-labelledby="stories-title" aria-roledescription="carrossel">
+  <div class="story-pin">
+  <a class="skip" href="#ingresso">Pular relatos e ir ao ingresso</a>
+  <div class="story-lights" aria-hidden="true"><div class="light-trail"></div><div class="light-grid"></div></div>
   <h2 id="stories-title">Relatos de <em>clientes</em></h2>
   <div class="story-deck" data-lenis-prevent-horizontal>
-    <div class="story-lines" aria-hidden="true"></div>
     <div class="story-track"></div>
+    <div class="story-finale" inert>
+      <div class="eyebrow"><i></i>Workshop CDA Elite<i></i></div>
+      <h3>Agora é <em>a sua vez.</em></h3>
+      <a class="cta" href="#ingresso" data-buy><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg><span>Garantir meu ingresso <strong>R$ 27,90</strong></span></a>
+    </div>
     <template id="story-template">
       <article class="story-card" aria-roledescription="relato">
         <div class="story-media"><img width="576" height="864" alt="" draggable="false" decoding="async"></div>
@@ -99,12 +116,11 @@
     </template>
   </div>
   <div class="story-controls" hidden>
-    <button type="button" class="story-prev" aria-label="Relato anterior"><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></button>
     <div class="story-dots"></div>
-    <button type="button" class="story-next" aria-label="Próximo relato"><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></button>
   </div>
   <p class="story-status" aria-live="polite" aria-atomic="true"></p>
   <noscript><p>Os vídeos dos clientes estarão disponíveis em breve.</p></noscript>
+  </div>
 </section>
 <section class="sale" id="ingresso">
 <div class="wrap split">

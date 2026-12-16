@@ -124,6 +124,7 @@ if ('IntersectionObserver' in window) {
     for (const entry of entries) entry.target.classList.toggle('offscreen', !entry.isIntersecting)
   })
   visibility.observe($('.visual'))
+  visibility.observe($('.hero-rails'))
   visibility.observe($('.tapes'))
 }
 function once(el,callback,margin='0px'){
