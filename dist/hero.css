@@ -19,7 +19,7 @@
 @keyframes discover { from { opacity: 0; transform: scale(.9) } }
 .cta { margin-top: clamp(20px,1.65vw,28px) }
 .sale .cta { border-color: #111 }
-.header-buy { --size: 48px; font-size: .9rem }
+.header-buy { --size: 48px; font-size: .9rem; border-radius: 0; border-color: var(--yellow) }
 .header-buy::before, .cta::before {
   content: "";
   position: absolute;
@@ -58,18 +58,21 @@
 /* Flip Text — https://www.obsidianui.dev/docs/flip-text */
 .word, .letter, .letter > span { display: inline-block }
 .word { white-space: nowrap }
-.letter > span { pointer-events: none; transition: transform .4s cubic-bezier(0,0,.58,1) }
+.letter > span { pointer-events: none }
 /* A caixa da letra fica parada para o ponteiro não perder o alvo no giro. */
 .flip-ready .letter > span { opacity: 0 }
-.flip-in .letter > span { animation: flip-in .52s cubic-bezier(0,0,.58,1) backwards }
+.flip-in .letter > span:not(.entered) { animation: flip-in .52s cubic-bezier(0,0,.58,1) var(--delay) backwards }
 @keyframes flip-in {
   0% { opacity: 0; translate: 0 8px; transform: rotateX(-360deg) }
   40% { opacity: 1; translate: 0 -8px }
   100% { translate: 0 0; transform: rotateX(0deg) }
 }
-@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
-  .letter:hover > span { transform: translateY(-8px) rotateX(360deg) }
+@keyframes hover-flip {
+  from { transform: perspective(360px) rotateX(0deg) }
+  45% { translate: 0 -0.09em }
+  to { transform: perspective(360px) rotateX(360deg) }
 }
+.letter > .turn { animation: hover-flip .62s cubic-bezier(.32,0,.2,1) }
 
 /* Cena em camadas. A largura do palco também limita a altura em notebooks. */
 .hero { position: relative; text-align: center; padding-bottom: clamp(36px,4vw,72px) }
@@ -103,7 +106,6 @@
   stroke: #fffbd5;
   stroke-width: 4;
   stroke-dasharray: 80 780;
-  filter: drop-shadow(0 0 6px #ffda00);
   animation: lights 3.5s linear infinite;
 }
 @keyframes lights { from { stroke-dashoffset: 100 } to { stroke-dashoffset: -760 } }
@@ -165,7 +167,7 @@
 #motion svg { width: 16px; stroke-width: 3 }
 #motion path:last-child, .paused #motion path:first-child { display: none }
 .paused #motion path:last-child { display: block }
-.paused :is(.neon,.bill,.track), .paused .tape::after { animation-play-state: paused }
+:is(.paused,.offscreen) :is(.neon,.bill,.track), :is(.paused,.offscreen) .tape::after { animation-play-state: paused }
 @media (prefers-reduced-motion:reduce) { #motion { display: none } }
 
 /* O texto percorre o plano local. A faixa inteira recebe perspectiva e relevo. */
@@ -242,7 +244,7 @@
   .hero-copy .cta { margin-top: 18px }
 }
 @media (max-width:900px) {
-  .header-buy { margin-left: auto; --size: 44px; font-size: .85rem }
+  .header-buy { margin-left: auto }
   .hero-copy h1 { font-size: 7vw }
   .stage { aspect-ratio: 2.65 }
   .tunnel { width: 140%; left: -20% }
@@ -252,8 +254,7 @@
   .vehicle.right { right: 4% }
 }
 @media (max-width:760px) {
-  .header-buy > span { padding: 0 13px 0 6px }
-  .header-buy { font-size: clamp(.7rem,3.15vw,.87rem) }
+  .header-buy { display: none }
   .hero-copy { margin-top: -.6em }
   .hero-copy .eyebrow { font-size: clamp(.57rem,2.5vw,.8rem); gap: .6em; letter-spacing: .075em }
   .hero-copy h1 { font-size: min(12.25vw,4.5rem); margin: .32em 0 }
@@ -285,7 +286,6 @@
   .stage .low-right { right: 14%; top: 78%; width: 10% }
 }
 @media (max-width:359px) {
-  .header-buy { --size: 40px }
   .cta { --size: 50px; font-size: .78rem }
   .cta > span { padding: 0 12px 0 6px }
 }

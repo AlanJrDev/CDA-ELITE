@@ -27,25 +27,8 @@ for (const buy of all('[data-buy]')){
 modal.addEventListener('click',e=>{if(e.target===modal)modal.close()})
 const eventDetails=[WORKSHOP.data,WORKSHOP.horario,WORKSHOP.formato].filter(Boolean).join(' · ')
 if(eventDetails)for(const p of all('[data-event]')){p.hidden=false;p.textContent=eventDetails}
-const calc=$('#calc'), fields=[...calc.querySelectorAll('input')]
-const br=new Intl.NumberFormat('pt-BR')
-const digits=s=>s.replace(/\D/g,'').slice(0,8)
-function update(){const v=fields.reduce((s,f)=>s+Number(digits(f.value)),0);$('output').textContent='R$ '+br.format(v)}
-for(const f of fields){
-  f.onfocus=()=>f.select()
-  f.oninput=()=>{
-    const before=digits(f.value.slice(0,f.selectionStart)).length
-    const n=digits(f.value)
-    f.value=n?br.format(Number(n)):''
-    let i=0,k=0
-    while(i<f.value.length && k<before){if(f.value[i]!=='.')k++;i++}
-    f.setSelectionRange(i,i)
-    update()
-  }
-  f.onblur=()=>{if(!f.value)f.value='0'}
-}
-calc.onreset=()=>requestAnimationFrame(update)
-calc.onsubmit=e=>e.preventDefault()
+if (checkout) $('[data-registration]').textContent = 'Escolha “Garantir meu ingresso” para acessar a página de pagamento do workshop e concluir a inscrição.'
+
 // Duas metades idênticas permitem reiniciar cada faixa sem saltos.
 const track = $('.track')
 track.append(track.firstElementChild.cloneNode(true))
@@ -69,7 +52,7 @@ function flipText(element) {
         letter.className = 'letter'
         const face = document.createElement('span')
         face.textContent = char
-        face.style.animationDelay = index++ * 16 + 'ms'
+        face.style.setProperty('--delay', index++ * 16 + 'ms')
         letter.append(face)
         word.append(letter)
       }
@@ -86,7 +69,22 @@ function flipText(element) {
     }
   })
 }
-for (const element of all('nav a, h1, h2')) flipText(element)
+for (const element of all('nav a, h1')) flipText(element)
+// Só criar os elementos de cada letra quando o título estiver próximo da tela.
+for (const heading of all('h2')) once(heading, () => flipText(heading), '300px')
+
+// Um giro completo por passagem, mesmo se o ponteiro já estiver em outra letra.
+document.addEventListener('pointerover', event => {
+  if (event.pointerType !== 'mouse' || reduced.matches || !event.target.matches('.letter')) return
+  const face = event.target.firstElementChild
+  if (!face.getAnimations().length) face.classList.add('turn')
+})
+function finishFlip(event) {
+  if (event.animationName === 'hover-flip') event.target.classList.remove('turn')
+  if (event.animationName === 'flip-in') event.target.classList.add('entered')
+}
+document.addEventListener('animationend', finishFlip)
+document.addEventListener('animationcancel', finishFlip)
 
 const hero = $('.hero')
 const motion = $('#motion')
@@ -121,10 +119,26 @@ motion.onclick = () => {
 }
 reduced.addEventListener('change', updateMotion)
 updateMotion()
+if ('IntersectionObserver' in window) {
+  const visibility = new IntersectionObserver(entries => {
+    for (const entry of entries) entry.target.classList.toggle('offscreen', !entry.isIntersecting)
+  })
+  visibility.observe($('.visual'))
+  visibility.observe($('.tapes'))
+}
 function once(el,callback,margin='0px'){
   if(!('IntersectionObserver'in window))return callback()
   const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){observer.disconnect();callback()}},{rootMargin:margin})
   observer.observe(el)
 }
-for(const el of all('.learn-copy,.photo,#calc,.offer,.faq>div')) once(el,()=>el.classList.add('reveal'),'0px 0px -8%')
-once($('#pass'),()=>import('./pass.js').then(m=>m.setup()).catch(()=>{}),'650px')
+for(const el of all('.learn-copy,.photo,.offer,.faq>div')) once(el,()=>el.classList.add('reveal'),'0px 0px -8%')
+once($('#pass'),()=>import('./pass.js').then(m=>m.setup()).catch(()=>{}),'240px')
+
+// A navegação e a rolagem nativas ficam disponíveis enquanto o módulo carrega.
+function enableScroll() {
+  if (reduced.matches) return
+  reduced.removeEventListener('change', enableScroll)
+  import('./scroll.js').catch(() => {})
+}
+if (reduced.matches) reduced.addEventListener('change', enableScroll)
+else enableScroll()

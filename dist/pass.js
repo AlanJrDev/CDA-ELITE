@@ -24,7 +24,8 @@ function makePass(back,logo,car){
    ctx.font='700 '+size+'px '+font
    ctx.fillStyle=color;ctx.fillText(s,x,y)
  }
- ctx.globalCompositeOperation='screen';ctx.drawImage(logo,256,65,1090,355,60,48,234,76);ctx.globalCompositeOperation='source-over'
+ const scale=logo.naturalWidth/1600
+ ctx.globalCompositeOperation='screen';ctx.drawImage(logo,256*scale,65*scale,1090*scale,355*scale,60,48,234,76);ctx.globalCompositeOperation='source-over'
  print('W O R K S H O P',814,100,29,yellow,'Manrope')
  ctx.fillStyle='#ffffff42';ctx.fillRect(64,163,1012,2)
  if(!back){
@@ -32,10 +33,9 @@ function makePass(back,logo,car){
   print('DE SUCESSO',58,424,104,yellow)
   print('INGRESSO INDIVIDUAL',64,596,28,'#f1f1f1','Manrope')
  }else{
-  print('ANTES DO LEILÃO',58,310,104,yellow)
-  print('Avalie o veículo e os documentos.',64,397,40,'#fff','Manrope')
-  print('Calcule o custo total da compra.',64,466,40,'#fff','Manrope')
-  print('Defina o valor da sua proposta.',64,535,40,'#fff','Manrope')
+  print('WORKSHOP COM RENAN',58,310,88,yellow)
+  print('Negociação de veículos antes do leilão',64,406,40,'#fff','Manrope')
+  print('INGRESSO INDIVIDUAL',64,565,32,'#fff','Manrope')
  }
  ctx.fillStyle='#f0eee6';ctx.fillRect(cut,0,W-cut,H)
  ctx.strokeStyle='#777';ctx.lineWidth=3;ctx.setLineDash([11,11]);ctx.beginPath();ctx.moveTo(cut,25);ctx.lineTo(cut,H-25);ctx.stroke()
@@ -53,6 +53,7 @@ export async function setup(){
  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
  await Promise.all([document.fonts.load('700 64px Barlow'),document.fonts.load('700 32px Manrope'),logo.decode(),car.decode()])
  const front=makePass(false,logo,car),back=makePass(true,logo,car)
+ pass.setAttribute('aria-label','Virar ingresso do workshop Negociadores de Sucesso')
  pass.replaceChildren(front,back)
  for(const c of [front,back]){c.style.cssText='width:86%;height:auto;left:7%;top:16.8%;transform:rotate(-7deg)'}
  let flipped=false,engine=null
