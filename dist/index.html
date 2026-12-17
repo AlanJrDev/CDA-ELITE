@@ -2,22 +2,44 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CDA Elite | Workshop Negociadores de Sucesso</title>
-<meta name="description" content="Garanta seu ingresso para o workshop Negociadores de Sucesso da CDA Elite. Aprenda com Renan a negociar veículos antes do leilão. Ingresso individual por R$ 27,90.">
+<title>CDA Elite | Workshop Códigos do Ágio</title>
+<meta name="description" content="Aprenda com Renan a comprar veículos de 15% a 30% abaixo da Tabela FIPE e a avaliar o potencial de revenda, mesmo sem experiência. Workshop da CDA Elite por R$ 27,90.">
 <meta name="theme-color" content="#000000">
-<meta property="og:title" content="CDA Elite — Negociadores de Sucesso">
-<meta property="og:description" content="Workshop sobre negociação de veículos antes do leilão. Ingresso por R$ 27,90.">
+<meta property="og:title" content="CDA Elite — Códigos do Ágio">
+<meta property="og:description" content="Descubra onde buscar veículos abaixo da FIPE, quanto oferecer e como estimar o lucro na revenda. Workshop com Renan por R$ 27,90.">
 <meta property="og:image" content="https://cda-elite.vercel.app/assets/auto.webp">
 <link rel="icon" href="favicon.svg">
 <link rel="preload" as="font" type="font/woff2" href="assets/BarlowCondensed_700Bold.woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="hero.css">
 <link rel="stylesheet" href="relatos.css">
+<link rel="stylesheet" href="text-entry.css">
+<link rel="stylesheet" href="text-hover.css">
 <script defer src="config.js"></script><script defer src="main.js"></script>
 <script type="module" src="relatos.js"></script>
 </head>
 <body>
 <svg class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <!-- A luz vem de cima. O canal alfa limita os reflexos ao recorte do Renan. -->
+  <filter id="renan-luz" color-interpolation-filters="sRGB">
+    <feComponentTransfer in="SourceGraphic" result="foto">
+      <feFuncR type="linear" slope=".92"/>
+      <feFuncG type="linear" slope=".86"/>
+      <feFuncB type="linear" slope=".79"/>
+    </feComponentTransfer>
+    <feGaussianBlur in="SourceAlpha" stdDeviation="4" result="difusa"/>
+    <feOffset in="difusa" dy="2.5" result="sombraSuave"/>
+    <feComposite in="SourceAlpha" in2="sombraSuave" operator="out" result="reflexo"/>
+    <feGaussianBlur in="SourceAlpha" stdDeviation=".95"/>
+    <feOffset dy=".85" result="sombraCurta"/>
+    <feComposite in="SourceAlpha" in2="sombraCurta" operator="out" result="borda"/>
+    <feComposite in="borda" in2="reflexo" operator="arithmetic" k2="1.6" k3=".5" result="luz"/>
+    <feFlood flood-color="#ffdb00"/>
+    <feComposite in2="luz" operator="in"/>
+    <feComposite in2="foto" operator="atop"/>
+  </filter>
+</defs>
 <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></symbol>
 <symbol id="i-turn" viewBox="0 0 24 24"><path d="M5 15c-1.8-.7-3-1.8-3-3 0-2.1 4.5-4 10-4s10 1.9 10 4-4.5 4-10 4H9m2.5-2.5L9 16l2.5 2.5"/></symbol>
 </svg>
@@ -43,7 +65,7 @@
     <use href="#hero-rail"/><use href="#hero-rail" class="rail-current"/>
   </svg>
 </div>
-<div class="visual" role="img" aria-label="Renan entre um Jetta GLI grafite e um Golf GTI amarelo, em um túnel de neon">
+<div class="visual" role="img" aria-label="Renan com um microfone entre um Jetta GLI grafite e um Golf GTI amarelo, em um túnel de neon">
   <div class="stage">
     <div class="tunnel">
       <picture><source media="(max-width:760px)" srcset="assets/hero/tunel-sm.webp"><img fetchpriority="high" width="1920" height="640" src="assets/hero/tunel.webp" alt=""></picture>
@@ -59,36 +81,41 @@
     <img class="bill high-right" src="assets/hero/nota.webp" alt="" width="224" height="112">
     <img class="bill back-left" src="assets/hero/nota.webp" alt="" width="224" height="112">
     <img class="bill back-right" src="assets/hero/nota.webp" alt="" width="224" height="112">
+    <img class="bill upper-left" src="assets/hero/nota.webp" alt="" width="224" height="112">
+    <img class="bill upper-right" src="assets/hero/nota.webp" alt="" width="224" height="112">
+    <img class="bill outer-left" src="assets/hero/nota.webp" alt="" width="224" height="112">
     <div class="vehicle left"><img src="assets/hero/jetta.webp" srcset="assets/hero/jetta-sm.webp 480w, assets/hero/jetta.webp 1000w" sizes="(max-width:600px) 53vw, (max-width:900px) 38vw, min(33vw, 535px)" alt="" width="1000" height="512"></div>
     <div class="vehicle right"><img src="assets/hero/golf.webp" srcset="assets/hero/golf-sm.webp 480w, assets/hero/golf.webp 1000w" sizes="(max-width:600px) 53vw, (max-width:900px) 38vw, min(33vw, 535px)" alt="" width="1000" height="500"></div>
-    <div class="portrait"><img fetchpriority="high" src="assets/hero/renan.webp" srcset="assets/hero/renan-sm.webp 512w, assets/hero/renan.webp 1040w" sizes="(max-width:600px) 65vw, (max-width:900px) 42vw, min(34vw, 552px)" alt="" width="1040" height="1040"></div>
+    <div class="portrait"><img fetchpriority="high" src="assets/hero/renan-palco.webp" srcset="assets/hero/renan-palco-sm.webp 480w, assets/hero/renan-palco.webp 880w" sizes="(max-width:600px) 61vw, (max-width:900px) 38vw, min(31vw, 503px)" alt="" width="880" height="1056"></div>
     <img class="bill near" src="assets/hero/nota.webp" alt="" width="224" height="112">
     <img class="bill closeup" src="assets/hero/nota.webp" alt="" width="224" height="112">
     <img class="bill low-left" src="assets/hero/nota.webp" alt="" width="224" height="112">
     <img class="bill low-right" src="assets/hero/nota.webp" alt="" width="224" height="112">
+    <img class="bill front-left" src="assets/hero/nota.webp" alt="" width="224" height="112">
+    <img class="bill front-right" src="assets/hero/nota.webp" alt="" width="224" height="112">
   </div>
 </div>
 <div class="hero-copy wrap">
-  <div class="eyebrow"><i></i>Workshop <span class="slash">/</span> Negociadores de Sucesso<i></i></div>
-  <h1 id="title">Negocie veículos<br> <em>antes do leilão.</em></h1>
-  <p>Participe do workshop com Renan e aprenda a decidir quando vale a pena fazer uma oferta.</p>
+  <div class="eyebrow"><i></i>Workshop <span class="slash">/</span> Códigos do Ágio<i></i></div>
+  <h1 id="title">Aprenda a comprar<br class="compact-break"> veículos <em>de 15% a 30%<br class="compact-break"> abaixo da Tabela FIPE</em></h1>
+  <p>Mesmo sem experiência, descubra com Renan onde encontrar oportunidades, quanto oferecer e como estimar o lucro na revenda.</p>
   <a class="cta" href="#ingresso" data-buy><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg><span>Garantir meu ingresso <strong>R$ 27,90</strong></span></a>
 </div>
 <button type="button" id="motion" aria-label="Pausar animações" title="Pausar animações"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/><path d="M6 4v16l13-8z"/></svg></button>
 </section>
 <div class="tapes" aria-hidden="true">
   <div class="tape"><div class="track"><div class="phrases">
-    <span>Negociadores de sucesso</span><i></i><span>CDA Elite</span><i></i><span>Workshop com Renan</span><i></i><span>Ingresso R$ 27,90</span><i></i>
+    <span>Códigos do Ágio</span><i></i><span>CDA Elite</span><i></i><span>Workshop com Renan</span><i></i><span>Ingresso R$ 27,90</span><i></i>
   </div></div></div>
 </div>
 <section id="workshop" class="wrap split learn">
 <div class="photo"><img loading="lazy" width="920" height="1150" src="assets/painel.webp" srcset="assets/painel-sm.webp 540w, assets/painel-md.webp 720w, assets/painel.webp 920w" sizes="auto, (max-width:760px) min(90vw,540px), min(40vw,630px)" decoding="async" fetchpriority="low" alt="Detalhe do volante e do velocímetro com iluminação amarela"></div>
 <div class="learn-copy">
 <div class="eyebrow"><i></i>O workshop</div>
-<h2>Você encontrou o carro. <em>Vale fechar negócio?</em></h2>
-<p>O preço chamou sua atenção, mas bateu a dúvida na hora de fazer uma proposta. Até onde vale negociar?</p>
-<p>No <strong>Negociadores de Sucesso</strong>, Renan apresenta o método da CDA Elite para avaliar oportunidades antes do leilão. O workshop é para quem quer negociar com mais segurança, mesmo na primeira compra.</p>
-<a class="ticket-link" href="#ingresso">Ver o ingresso do workshop <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+<h2>Onde encontrar carros <em>abaixo da FIPE?</em></h2>
+<p>Um carro anunciado abaixo da FIPE chama a atenção. Mas quanto ainda sobra para você depois dos reparos e da transferência?</p>
+<p>No <strong>Códigos do Ágio</strong>, Renan mostra como usar o método da CDA Elite para encontrar ofertas que passam despercebidas, avaliar os custos e decidir até quanto pagar pelo carro.</p>
+<a class="ticket-link" href="#ingresso">Ver ingresso do workshop <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
 </div>
 </section>
 <section id="relatos" class="stories" aria-labelledby="stories-title" aria-roledescription="carrossel">
@@ -126,14 +153,14 @@
 <div class="wrap split">
 <div class="pass-wrap">
 <button type="button" id="pass" aria-pressed="false">
-<span class="pass-fallback"><b>WORKSHOP</b><span>NEGOCIADORES<br>DE SUCESSO</span><strong>CDA ELITE</strong></span>
+<span class="pass-fallback"><b>WORKSHOP</b><span>CÓDIGOS<br>DO ÁGIO</span><strong>CDA ELITE</strong></span>
 </button>
 <button id="flip" type="button"><svg class="ico"><use href="#i-turn"/></svg><span>Virar ingresso</span></button>
 </div>
 <div class="offer">
 <div class="eyebrow"><i></i>Workshop com Renan</div>
-<h2>Negociadores<br>de sucesso</h2>
-<p>Garanta sua participação no workshop da CDA Elite sobre negociação de veículos antes do leilão.</p>
+<h2>Códigos<br>do Ágio</h2>
+<p>Aprenda a avaliar se a compra deixa margem para lucro antes de fazer sua proposta.</p>
 <p class="event" data-event hidden></p>
 <div class="price">R$ 27,90 <span>por ingresso</span></div>
 <a class="cta" data-buy href="#resumo"><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg><span>Garantir meu ingresso</span></a>
@@ -142,18 +169,19 @@
 <section id="duvidas" class="wrap split faq">
 <div><div class="eyebrow"><i></i>Dúvidas</div><h2>Perguntas<br><em>frequentes</em></h2></div>
 <div>
-<details><summary>O que está incluído nos R$ 27,90?</summary><p>Esse é o preço de um ingresso individual para o workshop Negociadores de Sucesso com Renan.</p></details>
+<details><summary>O que está incluído nos R$&nbsp;27,90?</summary><p>O valor dá direito a um ingresso individual para o workshop Códigos do Ágio com Renan.</p></details>
 <details><summary>Quando e onde acontece o workshop?</summary><p data-event>A CDA Elite vai divulgar a data, o horário e o formato do encontro nesta página.</p></details>
-<details><summary>Posso participar mesmo sem experiência?</summary><p>Sim. O workshop também é para quem está se preparando para negociar o primeiro veículo.</p></details>
+<details><summary>Posso participar mesmo sem experiência?</summary><p>Sim. Você pode acompanhar o método da CDA Elite mesmo que nunca tenha negociado um veículo.</p></details>
+<details><summary>O desconto de 15% a 30% é garantido?</summary><p>Não. Essa é a faixa de desconto que você vai aprender a buscar. O preço depende do veículo e da negociação. O lucro na revenda também depende dos custos e do valor de venda.</p></details>
 <details><summary>Como faço minha inscrição?</summary><p data-registration>Quando as inscrições abrirem, escolha “Garantir meu ingresso” nesta página para acessar o pagamento.</p></details>
 <a class="cta" data-buy href="#ingresso"><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg><span>Garantir meu ingresso <strong>R$ 27,90</strong></span></a>
 </div>
 </section>
 </main>
-<footer><div class="wrap"><a class="logo" href="#inicio" aria-label="Voltar ao início"><img loading="lazy" src="assets/cda-sm.webp" alt="CDA Elite" width="480" height="160"></a><small>© 2026 CDA Elite · Negociadores de Sucesso</small><a href="#inicio">Voltar ao início</a></div></footer>
+<footer><div class="wrap"><a class="logo" href="#inicio" aria-label="Voltar ao início"><img loading="lazy" src="assets/cda-sm.webp" alt="CDA Elite" width="480" height="160"></a><small>© 2026 CDA Elite · Códigos do Ágio</small><a href="#inicio">Voltar ao início</a></div></footer>
 <dialog data-lenis-prevent id="resumo" aria-labelledby="resumo-titulo">
 <form method="dialog"><button class="close" aria-label="Fechar resumo">×</button>
-<div class="eyebrow"><i></i>Workshop CDA Elite</div><h2 id="resumo-titulo">Negociadores<br>de sucesso</h2>
+<div class="eyebrow"><i></i>Workshop CDA Elite</div><h2 id="resumo-titulo">Códigos<br>do Ágio</h2>
 <p data-event hidden></p>
 <div class="total">1 ingresso individual <strong>R$ 27,90</strong></div>
 <p>As inscrições ainda não estão abertas. Nenhuma cobrança foi feita.</p><button class="cta"><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg><span>Voltar ao workshop</span></button></form>

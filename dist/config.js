@@ -11,12 +11,12 @@ const WORKSHOP = {
 const RELATOS = [
   {
     titulo: "A primeira negociação",
-    resumo: "Como é conversar com o vendedor pela primeira vez quando o carro pode ir a leilão?",
+    resumo: "O que perguntar ao vendedor no primeiro contato?",
     capa: "assets/relatos/chaves.webp", video: ""
   },
   {
     titulo: "A escolha do carro",
-    resumo: "Entre tantos anúncios, o que faz um veículo chamar a atenção de quem está procurando?",
+    resumo: "Como identificar um anúncio que vale uma visita?",
     capa: "assets/relatos/escolha.webp", video: ""
   },
   {
@@ -26,12 +26,12 @@ const RELATOS = [
   },
   {
     titulo: "A hora da proposta",
-    resumo: "Como lidar com a dúvida entre fazer uma nova oferta e seguir procurando?",
+    resumo: "Até onde vale subir a oferta sem perder a margem de revenda?",
     capa: "assets/relatos/proposta.webp", video: ""
   },
   {
-    titulo: "Depois da compra",
-    resumo: "Com as chaves na mão, o que fica de aprendizado para a próxima negociação?",
+    titulo: "A hora da revenda",
+    resumo: "Depois de descontar os gastos com o carro, quanto sobrou da venda?",
     capa: "assets/relatos/estrada.webp", video: ""
   }
 ];

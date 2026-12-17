@@ -3,6 +3,7 @@
   --size: 66px;
   --sweep: 480ms cubic-bezier(.65,0,.076,1);
   position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   max-width: 100%;
@@ -14,9 +15,7 @@
   color: #090909;
   font-weight: 700;
   line-height: 1.1;
-  animation: discover 500ms cubic-bezier(.22,1,.36,1) both;
 }
-@keyframes discover { from { opacity: 0; transform: scale(.9) } }
 .cta { margin-top: clamp(20px,1.65vw,28px) }
 .sale .cta { border-color: #111 }
 .header-buy { --size: 48px; font-size: .9rem; border-radius: 0; border-color: var(--yellow) }
@@ -28,7 +27,16 @@
   background: #101010;
   border-radius: inherit;
   box-shadow: inset 0 0 0 1px #fff2;
-  transition: width var(--sweep);
+}
+:is(.header-buy,.cta)::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 2px;
+  border-radius: inherit;
+  background: #101010;
+  transform: translateX(calc(-100% - 2px));
+  transition: transform var(--sweep);
 }
 :is(.header-buy,.cta) .ico {
   position: relative;
@@ -46,37 +54,25 @@
 }
 .header-buy > span { padding: 0 20px 0 10px }
 .cta strong { display: inline-block; margin-left: .7em; padding-left: .95em; border-left: 1px solid currentColor; white-space: nowrap }
-:is(.header-buy,.cta):is(:focus-visible,:active)::before { width: calc(100% - 4px) }
+:is(.header-buy,.cta):is(:focus-visible,:active)::after { transform: translateX(0) }
 :is(.header-buy,.cta):is(:focus-visible,:active) .ico { transform: translateX(7px) }
 :is(.header-buy,.cta):is(:focus-visible,:active) > span { color: var(--yellow) }
 @media (hover:hover) and (pointer:fine) {
-  :is(.header-buy,.cta):hover::before { width: calc(100% - 4px) }
+  :is(.header-buy,.cta):hover::after { transform: translateX(0) }
   :is(.header-buy,.cta):hover .ico { transform: translateX(7px) }
   :is(.header-buy,.cta):hover > span { color: var(--yellow) }
 }
 
-/* Flip Text — https://www.obsidianui.dev/docs/flip-text */
-.word, .letter, .letter > span { display: inline-block }
-.word { white-space: nowrap }
-.letter > span { pointer-events: none }
-/* A caixa da letra fica parada para o ponteiro não perder o alvo no giro. */
-.flip-ready .letter > span { opacity: 0 }
-.flip-in .letter > span:not(.entered) { animation: flip-in .52s cubic-bezier(0,0,.58,1) var(--delay) backwards }
-@keyframes flip-in {
-  0% { opacity: 0; translate: 0 8px; transform: rotateX(-360deg) }
-  40% { opacity: 1; translate: 0 -8px }
-  100% { translate: 0 0; transform: rotateX(0deg) }
-}
-@keyframes hover-flip {
-  from { transform: perspective(360px) rotateX(0deg) }
-  45% { translate: 0 -0.09em }
-  to { transform: perspective(360px) rotateX(360deg) }
-}
-.letter > .turn { animation: hover-flip .62s cubic-bezier(.32,0,.2,1) }
-
 /* Cena em camadas. A largura do palco também limita a altura em notebooks. */
-.hero { position: relative; text-align: center; padding-bottom: clamp(36px,4vw,72px) }
+.hero {
+  --hero-type: clamp(3.3rem,min(5.5vw,8.6svh),5.65rem);
+  position: relative;
+  text-align: center;
+  padding-bottom: clamp(36px,4vw,72px);
+}
 .visual {
+  --portrait-space: min(10vw,162px);
+  padding-bottom: var(--portrait-space);
   position: relative;
   pointer-events: none;
   overflow: clip;
@@ -93,7 +89,8 @@
   mask-image: linear-gradient(transparent,#000 23% 78%,transparent);
 }
 .hero-rails svg {
-  width: 37%;
+  /* Cada lateral termina antes da linha mais longa do título. */
+  width: clamp(8%,calc(50% - 6.7 * var(--hero-type)),35%);
   height: 100%;
   fill: none;
   stroke: #ffbc00;
@@ -124,7 +121,7 @@
 }
 @media (max-width:760px) {
   .hero-rails { top: 36%; opacity: .7 }
-  .hero-rails svg { width: 15%; mask-image: linear-gradient(90deg,#000,transparent 85%) }
+  .hero-rails svg { width: 10%; mask-image: linear-gradient(90deg,#000,transparent 85%) }
   .hero-copy p { text-shadow: 0 0 4px #000, 0 0 8px #000 }
   .rail-current { stroke-width: 6 }
 }
@@ -138,15 +135,16 @@
 .stage::after {
   content: "";
   position: absolute;
-  inset: 0 -50% -1px;
-  background: linear-gradient(transparent 70%, #0004 81%, #000 99%);
+  inset: 0 -50% calc(-1 * var(--portrait-space) - 1px);
+  background: linear-gradient(transparent 76%, #0004 86%, #000 99%);
 }
 .tunnel, .vehicle, .portrait, .stage .bill, .neon { position: absolute }
 .tunnel {
   width: 115%;
   top: -10%;
   left: -7.5%;
-  mask-image: linear-gradient(90deg,transparent,#000 16% 84%,transparent);
+  mask-image: linear-gradient(90deg,transparent,#000 16% 84%,transparent), linear-gradient(#000 82%,transparent);
+  mask-composite: intersect;
   animation: rush 1.15s var(--ease) both;
 }
 @keyframes rush { from { transform: scale(1.25); opacity: .3 } }
@@ -172,10 +170,15 @@
 .vehicle img, .portrait img { position: relative; transition: transform .5s var(--ease) }
 @keyframes accelerate { from { transform: translateX(var(--from)) scale(.9); opacity: 0 } }
 .portrait {
-  width: 34%;
-  top: 3%;
-  left: 33%;
+  width: 31%;
+  top: 2%;
+  left: 33.5%;
+  mask-image: linear-gradient(#000 70%, #000c 84%, transparent 99%);
   animation: spotlight 850ms var(--ease) both;
+}
+/* O recorte recebe uma luz de borda quente, no mesmo tom dos neons. */
+.portrait img {
+  filter: url("#renan-luz") drop-shadow(0 -.5px .6px #ffdb0099) drop-shadow(0 -1px 6px #ffbf0036);
 }
 @keyframes spotlight { from { transform: translateY(8%) scale(.92); opacity: 0 } }
 .stage .bill {
@@ -195,14 +198,21 @@
 .stage :is(.back-left,.back-right) { filter: blur(.8px) sepia(.45) brightness(.8) }
 .stage .low-left { left: 26%; top: 78%; width: 8%; --tilt: -14deg; animation-delay: -1.2s }
 .stage .low-right { right: 23%; top: 74%; width: 6%; --tilt: 37deg; animation-delay: -3.4s }
+.stage .upper-left { left: 19%; top: 9%; width: 4.8%; --tilt: -37deg; animation-delay: -1.8s }
+.stage .upper-right { right: 31%; top: 9%; width: 5.4%; --tilt: -22deg; animation-duration: 5.7s; animation-delay: -4.2s }
+.stage .outer-left { left: 2%; top: 35%; width: 5%; --tilt: 22deg; animation-duration: 4.6s; animation-delay: -3.1s }
+.stage .front-left { left: 16%; top: 66%; width: 6.5%; --tilt: -48deg; animation-delay: -2.4s }
+.stage .front-right { right: 13%; top: 53%; width: 8%; --tilt: 33deg; animation-duration: 6.2s; animation-delay: -5s }
 @keyframes float {
   from { transform: perspective(380px) translate(-9%,-25%) rotate(-12deg) rotateY(35deg) }
   to { transform: perspective(380px) translate(10%,24%) rotate(16deg) rotateY(-28deg) }
 }
 .hero-copy { position: relative; margin-top: -1.2em }
 .hero-copy .eyebrow { justify-content: center; font-size: clamp(.72rem,.9vw,.9rem); letter-spacing: .16em }
-.hero-copy h1 { font-size: clamp(3.3rem,min(6vw,9svh),6rem); margin: .18em 0 .21em; text-wrap: balance }
-.hero-copy p { max-width: 54ch; margin: auto; text-wrap: balance; line-height: 1.5 }
+.hero-copy h1 { font-size: var(--hero-type); margin: .18em 0 .21em; text-wrap: balance }
+.compact-break { display: none }
+.hero-copy h1 em { display: block }
+.hero-copy p { max-width: 63ch; margin: auto; text-wrap: balance; line-height: 1.5 }
 #motion {
   position: absolute;
   bottom: 32px;
@@ -269,7 +279,7 @@
 .track, .phrases { display: flex; align-items: center; width: max-content }
 .track { animation: roll 23s linear infinite }
 .tape:first-child .track { animation-direction: reverse; animation-duration: 27s }
-@keyframes roll { to { transform: translateX(-50%) } }
+@keyframes roll { to { transform: translate3d(-50%,0,0) } }
 .phrases {
   flex: none;
   justify-content: space-around;
@@ -288,6 +298,28 @@
 }
 .learn { padding-top: clamp(64px,6vw,100px) }
 
+/* No celular o brilho pulsa sobre traços fixos. O portal continua em movimento. */
+@media (hover:none), (pointer:coarse), (max-width:760px) {
+  .visual { mask-image: none }
+  .tunnel { mask-image: linear-gradient(#000 82%,transparent) }
+  .neon {
+    stroke-dasharray: 80 260;
+    animation: glow 2.6s ease-in-out infinite alternate;
+  }
+  .hero-rails svg {
+    filter: drop-shadow(0 0 4px #ffbf00);
+    animation: glow 2.6s ease-in-out -1.3s infinite alternate;
+  }
+  .rail-current { animation: none; stroke-dasharray: 100 180 }
+  :is(.paused,.offscreen) .hero-rails svg, .hero-rails.offscreen svg { animation-play-state: paused }
+  .stage .bill { filter: none; opacity: .85 }
+  .stage :is(.near,.closeup) { filter: blur(1px); opacity: 1 }
+  .stage :is(.back-left,.back-right) { opacity: .6 }
+  .tape { transform: translateY(-50%) rotate(var(--angle)) skewX(-3deg) }
+  .tape:last-child { transform: translateY(-50%) rotate(calc(-1 * var(--angle))) skewX(3deg) }
+}
+@keyframes glow { from { opacity: .42 } to { opacity: 1 } }
+
 @media (min-width:901px) and (max-height:820px) {
   .header-in { height: 76px }
   .stage { width: min(100%, max(920px, 154svh)) }
@@ -296,10 +328,11 @@
 }
 @media (max-width:900px) {
   .header-buy { margin-left: auto }
-  .hero-copy h1 { font-size: 7vw }
+  .hero { --hero-type: 5.9vw }
+  .visual { --portrait-space: 12vw }
   .stage { aspect-ratio: 2.65 }
   .tunnel { width: 140%; left: -20% }
-  .portrait { width: 42%; left: 29% }
+  .portrait { width: 38%; left: 30% }
   .vehicle { width: 38% }
   .vehicle.left { left: 4% }
   .vehicle.right { right: 4% }
@@ -308,7 +341,8 @@
   .header-buy { display: none }
   .hero-copy { margin-top: -.6em }
   .hero-copy .eyebrow { font-size: clamp(.57rem,2.5vw,.8rem); gap: .6em; letter-spacing: .075em }
-  .hero-copy h1 { font-size: min(12.25vw,4.5rem); margin: .32em 0 }
+  .hero-copy h1 { font-size: min(9.2vw,3.4rem); margin: .32em 0; line-height: 1.02 }
+  .compact-break, .hero-copy h1 em { display: inline }
   .hero-copy p { max-width: 39ch }
   .cta { --size: 56px; font-size: clamp(.81rem,3.8vw,1rem) }
   .cta > span { padding: 0 18px 0 9px }
@@ -319,9 +353,10 @@
   .phrases { font-size: 1.1rem }
 }
 @media (max-width:600px) {
+  .visual { --portrait-space: 16vw }
   .stage { aspect-ratio: 1.65 }
   .tunnel { width: 210%; left: -55%; top: -5% }
-  .portrait { width: 65%; left: 17.5%; top: 5% }
+  .portrait { width: 61%; left: 18%; top: 3% }
   .vehicle { width: 53%; bottom: 12% }
   .vehicle.left { left: -15% }
   .vehicle.right { right: -15% }
@@ -335,6 +370,11 @@
   .stage .back-right { right: 27%; top: 33%; width: 7% }
   .stage .low-left { left: 13%; top: 81%; width: 11% }
   .stage .low-right { right: 14%; top: 78%; width: 10% }
+  .stage .upper-left { left: 16%; top: 6%; width: 7% }
+  .stage .upper-right { right: 24%; top: 7%; width: 9% }
+  .stage .outer-left { left: 1%; top: 33%; width: 7% }
+  .stage .front-left { left: 19%; top: 49%; width: 9% }
+  .stage .front-right { right: 14%; top: 49%; width: 10% }
 }
 @media (max-width:359px) {
   .cta { --size: 50px; font-size: .78rem }

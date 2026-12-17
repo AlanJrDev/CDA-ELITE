@@ -1,6 +1,7 @@
 const $ = s => document.querySelector(s)
 const all = s => document.querySelectorAll(s)
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+const mouse = matchMedia('(hover: hover) and (pointer: fine)')
 const nav = $('#nav'), menu = $('#menu')
 function toggleMenu(open){
   nav.classList.toggle('open',open)
@@ -34,11 +35,13 @@ const track = $('.track')
 track.append(track.firstElementChild.cloneNode(true))
 $('.tapes').append($('.tape').cloneNode(true))
 
-// Agrupar por palavra mantém a quebra de linha e o nome acessível do texto.
-function flipText(element) {
+// A entrada usa a caixa externa. O hover gira somente a face interna da letra.
+function prepareText(element) {
+  if (reduced.matches || document.body.classList.contains('paused')) return
+  const byWord = !mouse.matches
+  let index = 0
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
   const nodes = []
-  let index = 0
   while (walker.nextNode()) nodes.push(walker.currentNode)
   element.setAttribute('aria-label', nodes.map(node => node.data).join(' ').replace(/\s+/g, ' ').trim())
   for (const node of nodes) {
@@ -47,12 +50,17 @@ function flipText(element) {
       const word = document.createElement('span')
       word.className = 'word'
       word.setAttribute('aria-hidden', 'true')
+      if (byWord) {
+        word.textContent = text
+        word.style.setProperty('--order', index++)
+        return word
+      }
       for (const char of text) {
         const letter = document.createElement('span')
         letter.className = 'letter'
+        letter.style.setProperty('--order', index++)
         const face = document.createElement('span')
         face.textContent = char
-        face.style.setProperty('--delay', index++ * 16 + 'ms')
         letter.append(face)
         word.append(letter)
       }
@@ -60,28 +68,26 @@ function flipText(element) {
     })
     node.replaceWith(...parts)
   }
-  if (reduced.matches) return
-  element.classList.add('flip-ready')
+  element.classList.add(byWord ? 'enter-words' : 'enter-letters')
   once(element, () => {
-    element.classList.remove('flip-ready')
-    if (!reduced.matches && !document.body.classList.contains('paused')) {
-      element.classList.add('flip-in')
+    if (reduced.matches || document.body.classList.contains('paused')) {
+      element.classList.remove('enter-words', 'enter-letters')
+      return
     }
+    element.classList.add('entering')
   })
 }
-for (const element of all('nav a, h1')) flipText(element)
-// Só criar os elementos de cada letra quando o título estiver próximo da tela.
-for (const heading of all('h2')) once(heading, () => flipText(heading), '300px')
+for (const element of all('nav a, h1')) prepareText(element)
+for (const heading of all('h2')) once(heading, () => prepareText(heading), '300px')
 
 // Um giro completo por passagem, mesmo se o ponteiro já estiver em outra letra.
 document.addEventListener('pointerover', event => {
-  if (event.pointerType !== 'mouse' || reduced.matches || !event.target.matches('.letter')) return
+  if (event.pointerType !== 'mouse' || reduced.matches || document.body.classList.contains('paused') || !event.target.matches('.letter')) return
   const face = event.target.firstElementChild
-  if (!face.getAnimations().length) face.classList.add('turn')
+  if (!event.target.getAnimations().length && !face.getAnimations().length) face.classList.add('turn')
 })
 function finishFlip(event) {
   if (event.animationName === 'hover-flip') event.target.classList.remove('turn')
-  if (event.animationName === 'flip-in') event.target.classList.add('entered')
 }
 document.addEventListener('animationend', finishFlip)
 document.addEventListener('animationcancel', finishFlip)
@@ -105,7 +111,7 @@ function updateMotion() {
   const paused = document.body.classList.contains('paused')
   motion.title = paused ? 'Retomar animações' : 'Pausar animações'
   motion.setAttribute('aria-label', motion.title)
-  if (paused || reduced.matches) {
+  if (paused || reduced.matches || !mouse.matches) {
     hero.removeEventListener('pointermove', followPointer)
     resetScene()
   } else {
@@ -114,10 +120,15 @@ function updateMotion() {
 }
 hero.addEventListener('pointerleave', resetScene)
 motion.onclick = () => {
-  document.body.classList.toggle('paused')
+  if (document.body.classList.toggle('paused')) {
+    for (const animation of document.getAnimations()) {
+      if (['arrive', 'entry-letter', 'entry-word'].includes(animation.animationName)) animation.finish()
+    }
+  }
   updateMotion()
 }
 reduced.addEventListener('change', updateMotion)
+mouse.addEventListener('change', updateMotion)
 updateMotion()
 if ('IntersectionObserver' in window) {
   const visibility = new IntersectionObserver(entries => {
@@ -132,14 +143,18 @@ function once(el,callback,margin='0px'){
   const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){observer.disconnect();callback()}},{rootMargin:margin})
   observer.observe(el)
 }
-for(const el of all('.learn-copy,.photo,.offer,.faq>div')) once(el,()=>el.classList.add('reveal'),'0px 0px -8%')
-once($('#pass'),()=>import('./pass.js').then(m=>m.setup()).catch(()=>{}),'240px')
+for(const el of all('.learn-copy,.photo,#stories-title,.offer,.faq>div')) once(el,()=>{
+  if (!reduced.matches && !document.body.classList.contains('paused')) el.classList.add('reveal')
+},'0px 0px 40px')
+once($('#pass'),()=>import('./pass.js').then(m=>m.setup()).catch(()=>{}),'520px')
 
-// A navegação e a rolagem nativas ficam disponíveis enquanto o módulo carrega.
+// No toque a inércia e as âncoras são nativas. Só iniciar o loop do Lenis para mouse.
 function enableScroll() {
-  if (reduced.matches) return
+  if (reduced.matches || !mouse.matches) return
   reduced.removeEventListener('change', enableScroll)
+  mouse.removeEventListener('change', enableScroll)
   import('./scroll.js').catch(() => {})
 }
-if (reduced.matches) reduced.addEventListener('change', enableScroll)
-else enableScroll()
+reduced.addEventListener('change', enableScroll)
+mouse.addEventListener('change', enableScroll)
+enableScroll()

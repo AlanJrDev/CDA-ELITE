@@ -1,0 +1,10 @@
+/* Efeito independente da entrada. Ajuste aqui o giro ao passar o mouse. */
+
+.letter > span { pointer-events: none }
+/* A caixa da letra fica parada para o ponteiro não perder o alvo no giro. */
+@keyframes hover-flip {
+  from { transform: perspective(360px) rotateX(0deg) }
+  45% { translate: 0 -0.09em }
+  to { transform: perspective(360px) rotateX(360deg) }
+}
+.letter > .turn { animation: hover-flip .62s cubic-bezier(.32,0,.2,1) }

@@ -1,0 +1,33 @@
+/* Títulos e menu. A ordem de leitura continua mesmo depois de uma quebra. */
+.word, .letter, .letter > span { display: inline-block }
+.word { white-space: nowrap }
+@media (prefers-reduced-motion: no-preference) {
+  :is(.enter-words,.enter-letters):not(.entering) { opacity: 0 }
+  .enter-letters.entering .letter {
+    animation: entry-letter 520ms ease-out calc(var(--order) * 16ms) backwards;
+  }
+  .enter-words.entering .word {
+    animation: entry-word 520ms var(--ease) calc(var(--order) * 55ms) backwards;
+  }
+}
+@keyframes entry-letter {
+  0% { translate: 0 8px; transform: rotateX(-360deg); opacity: 0 }
+  40% { translate: 0 -8px; opacity: 1 }
+  100% { transform: rotateX(0deg); translate: 0 0 }
+}
+@keyframes entry-word {
+  from { transform: perspective(360px) translateY(.2em) rotateX(-90deg); opacity: 0 }
+  to { transform: perspective(360px) translateY(0) rotateX(0deg); opacity: 1 }
+}
+
+/* Textos de apoio e chamada para a ação. */
+.header-buy, .hero-copy > :not(h1), dialog[open] form {
+  animation: arrive 440ms var(--ease) backwards;
+}
+.hero-copy p { animation-delay: 480ms }
+.hero-copy .cta { animation-delay: 600ms }
+.paused dialog[open] form { animation: none }
+
+/* Entrada dos blocos ao rolar a página. */
+.reveal { animation: arrive 420ms var(--ease) backwards }
+@keyframes arrive { from { transform: translateY(10px); opacity: 0 } }
