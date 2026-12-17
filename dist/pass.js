@@ -25,8 +25,10 @@ function makePass(back,logo,car,width){
    ctx.font='700 '+size+'px '+font
    ctx.fillStyle=color;ctx.fillText(s,x,y)
  }
- const scale=logo.naturalWidth/1600
- ctx.globalCompositeOperation='screen';ctx.drawImage(logo,256*scale,65*scale,1090*scale,355*scale,60,48,234,76);ctx.globalCompositeOperation='source-over'
+ // Proporções da arte original no arquivo de 1600 × 533.
+ ctx.globalCompositeOperation='screen'
+ ctx.drawImage(logo,193,62,1192,400,60,39,274,92)
+ ctx.globalCompositeOperation='source-over'
  print('W O R K S H O P',814,100,29,yellow,'Manrope')
  ctx.fillStyle='#ffffff42';ctx.fillRect(64,163,1012,2)
  if(!back){
@@ -34,7 +36,7 @@ function makePass(back,logo,car,width){
   print('DO ÁGIO',58,434,116,yellow)
   print('INGRESSO INDIVIDUAL',64,596,28,'#f1f1f1','Manrope')
  }else{
-  print('WORKSHOP COM RENAN',58,310,88,yellow)
+  print('RENNAN ZAMPIERI',58,310,98,yellow)
   print('Compra de veículos abaixo da FIPE',64,406,40,'#fff','Manrope')
   print('INGRESSO INDIVIDUAL',64,565,32,'#fff','Manrope')
  }

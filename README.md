@@ -1,4 +1,4 @@
-# CDA Elite | Negociadores de Sucesso
+# CDA Elite | Códigos do Ágio
 
 A saída estática está em `dist/`. Servir a pasta por HTTP. Não há servidor de pagamentos nem coleta de dados neste projeto.
 
@@ -12,28 +12,22 @@ Em `WORKSHOP`, preencha os campos `data`, `horario` e `formato` com os textos de
 
 ## Relatos em vídeo
 
-Edite a lista `RELATOS` de `dist/config.js`. Cada item usa `titulo`, `resumo`, `capa` e `video`. Os itens iniciais são pautas ilustrativas. Com `video` vazio, o cartão exibe “Vídeo em breve”. Ao receber um relato, substitua a pauta pelos dados autorizados e informe o arquivo de vídeo. Exemplo de estrutura para preencher
+As três entradas de `RELATOS` em `dist/config.js` seguem a ordem de apresentação. Os arquivos MP4 usam vídeo H.264, áudio AAC e metadados no início do arquivo para reprodução progressiva. Para testar o avanço no vídeo, use um servidor HTTP com suporte a requisições de intervalo (Range).
 
-```js
-{
-  titulo: "Título do relato",
-  resumo: "Breve descrição ou trecho autorizado",
-  nome: "Nome de exibição",
-  detalhe: "Cidade ou contexto",
-  capa: "assets/relatos/chaves.webp",
-  video: "assets/relatos/relato-01.mp4",
-  legendas: "assets/relatos/relato-01.vtt"
-}
-```
+| Original | Proporção | Duração | Arquivos em `dist/assets/relatos/` |
+| --- | --- | --- | --- |
+| IMG_5575.MOV | 9:16 | 1:30 | relato-5575.mp4 e relato-5575.webp |
+| IMG_5165.MOV | 16:9 | 1:23 | relato-5165.mp4 e relato-5165.webp |
+| IMG_5730.MOV | 16:9 | 0:39 | relato-5730.mp4 e relato-5730.webp |
 
-Use caminhos relativos à pasta `dist/` ou URLs HTTPS diretas de mídia. O player nativo aceita MP4 e legendas WebVTT. Prefira hospedar as legendas no próprio site. Só o cartão selecionado monta um player, sem reprodução automática. A troca de cartão interrompe a reprodução.
+Cada item usa `titulo`, `duracao`, `capa` e `video`. Para vídeos em pé, defina `vertical: true`. O campo opcional `legendas` recebe o caminho do arquivo WebVTT em português.
 
-Ao chegar ao centro da tela, os relatos avançam na horizontal com a rolagem da página. Depois do último, o convite para o workshop aparece no centro e a rolagem vertical continua. Rolar para cima inverte a sequência. Também é possível usar os indicadores, arrastar, rolar na horizontal ou usar as setas do teclado com o foco na seção. Quando a tela é baixa demais ou a preferência por movimento reduzido está ativa, a seção permanece no fluxo normal e os controles manuais continuam disponíveis.
+O player só carrega o MP4 selecionado após o toque na capa. A troca de relato encerra a reprodução. Ao terminar um vídeo, aparece a próxima capa. Depois do terceiro, o convite encerra a sequência. Também é possível navegar com a rolagem vertical, as miniaturas, as setas, o arrasto horizontal e o teclado. Em telas muito baixas ou com movimento reduzido, a seção permanece no fluxo da página e mantém os controles manuais.
 
 ## Manutenção
 
-O ingresso é uma ilustração com duas faces e um código de barras decorativo. Os dados de venda e a emissão de ingressos pertencem ao checkout externo. A arte utiliza Canvas 2D em `dist/pass.js`. O módulo de cena Three.js carrega sob demanda. Após mudanças em `src/three-pass.js`, instale as dependências com npm ci e execute npm run build:ticket para atualizar o módulo distribuído.
+O ingresso é uma ilustração com duas faces e um código de barras decorativo. Os dados de venda e a emissão de ingressos pertencem ao checkout externo. A arte utiliza Canvas 2D em `dist/pass.js`. Em telas pequenas ou de toque, o ingresso gira em CSS. Em telas maiores com mouse, o módulo de cena Three.js carrega sob demanda. Após mudanças em `src/three-pass.js`, instale as dependências com npm ci e execute npm run build:ticket para atualizar o módulo distribuído.
 
-O Lenis é servido pelo próprio site. Após alterações em `src/scroll.js`, execute `npm run build:scroll` para atualizar `dist/scroll.js`. O toque mantém a rolagem nativa. A preferência de movimento reduzido desativa o Lenis.
+O site carrega o Lenis para mouse e mantém a rolagem nativa no toque. A preferência de movimento reduzido desativa o Lenis. Após alterações em `src/scroll.js`, execute `npm run build:scroll` para atualizar `dist/scroll.js`. Nos relatos, os navegadores com suporte a `view-timeline` sincronizam as luzes com a rolagem em CSS. Nos demais, `dist/relatos.js` calcula o deslocamento.
 
 Na revisão, confira o menu, as âncoras, os dois lados do ingresso, a navegação por teclado, o bloqueio de rolagem durante a prévia e os dados oficiais do workshop. As imagens ilustrativas foram produzidas para o projeto. A marca original foi fornecida pela CDA.

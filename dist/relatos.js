@@ -16,133 +16,131 @@ function setupStories(section, items) {
   const status = section.querySelector('.story-status')
   const template = deck.querySelector('template')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const previous = controls.querySelector('.story-prev')
+  const next = controls.querySelector('.story-next')
+  const back = finale.querySelector('.story-back')
   const motion = () => !reduced.matches && !document.body.classList.contains('paused')
   const number = n => String(n).padStart(2, '0')
   let current = -1
-  let displayed = -1
   let pinned = false
+  let insideSequence = false
+  let pageWidth = window.innerWidth
+  let inView = !('IntersectionObserver' in window)
+  let distance = 0
   let frame = 0
   let lastShift
   let player
 
-  // Montar o player apenas na seleção atual, sem baixar todos os vídeos.
-  function selectMedia(card, item) {
-    if (player) {
-      player.pause()
-      player.removeAttribute('src')
-      player.load()
-      player.remove()
-      player = null
-    }
-    if (!item.video) return
+  // Carregar o MP4 somente após o toque. Ao sair, interromper áudio e download.
+  function stopVideo() {
+    if (!player) return
+    const video = player
+    player = null
+    video.pause()
+    video.removeAttribute('src')
+    video.load()
+    video.remove()
+  }
+
+  function playVideo(index) {
+    if (index !== current || player) return
+    const item = items[index]
+    const {card, play} = cards[index]
     const video = document.createElement('video')
+    player = video
     video.controls = true
     video.playsInline = true
-    video.preload = 'none'
     video.poster = item.capa
     video.setAttribute('aria-label', item.titulo)
     if (item.legendas) {
       const captions = document.createElement('track')
-      Object.assign(captions, { kind: 'captions', src: item.legendas, srclang: 'pt-BR', label: 'Português', default: true })
+      Object.assign(captions, {kind:'captions',src:item.legendas,srclang:'pt-BR',label:'Português',default:true})
       video.append(captions)
     }
     video.onerror = () => {
-      if (video !== player || !video.hasAttribute('src')) return
-      video.remove()
-      card.querySelector('.story-credit').textContent = 'Vídeo indisponível no momento.'
+      if (player !== video) return
+      stopVideo()
+      play.querySelector('.story-id').textContent = 'Tentar novamente'
+      status.textContent = 'Não foi possível abrir o vídeo. Tente novamente.'
+      play.focus({preventScroll:true})
+    }
+    video.onended = () => {
+      if (player === video) move(1)
     }
     video.src = item.video
-    card.querySelector('.story-media').append(video)
-    player = video
+    card.append(video)
+    if (play === document.activeElement) video.focus({preventScroll:true})
+    // Os controles nativos continuam disponíveis se o navegador exigir outro toque.
+    video.play().catch(() => {})
   }
 
   const cards = items.map((item, index) => {
     const card = template.content.firstElementChild.cloneNode(true)
-    card.querySelector('.story-id').append(document.createElement('i'), 'Relato ' + number(index + 1))
-    card.querySelector('h3').textContent = item.titulo
-    card.querySelector('p').textContent = item.resumo
-    const credit = card.querySelector('.story-credit')
-    if (item.video) {
-      credit.textContent = item.nome || 'CDA Elite'
-      if (item.detalhe) {
-        const detail = document.createElement('small')
-        detail.textContent = item.detalhe
-        credit.append(detail)
-      }
-    } else {
-      credit.className = 'story-soon'
-      credit.textContent = 'Vídeo em breve'
-    }
-    const label = number(index + 1) + ' de ' + number(count) + ' — ' + item.titulo
-    const pick = card.querySelector('.story-pick')
+    const play = card.querySelector('.story-play')
+    const image = play.querySelector('img')
     const dot = document.createElement('button')
-    dot.type = 'button'
-    for (const button of [pick, dot]) {
-      button.setAttribute('aria-label', 'Mostrar relato ' + label)
-      button.onclick = () => seek(index)
-    }
+    const label = 'Relato ' + (index + 1) + ' de ' + count + ' — ' + item.titulo
+    card.classList.toggle('vertical', !!item.vertical)
     card.setAttribute('aria-label', label)
+    play.querySelector('.story-id').textContent = 'Relato ' + number(index + 1)
+    play.querySelector('.story-time').textContent = item.duracao
+    play.setAttribute('aria-label', 'Reproduzir ' + label + ', ' + item.duracao)
+    play.onclick = () => playVideo(index)
+    dot.type = 'button'
+    dot.setAttribute('aria-label', 'Mostrar ' + label)
+    dot.onclick = () => seek(index)
+    dot.append(image.cloneNode())
     dots.append(dot)
     track.append(card)
-    return { card, dot, pick }
+    return {card, dot, play}
   })
-
-  const lastDot = document.createElement('button')
-  lastDot.type = 'button'
-  lastDot.setAttribute('aria-label', 'Mostrar convite para o workshop')
-  lastDot.onclick = () => seek(count)
-  dots.append(lastDot)
+  previous.onclick = () => move(-1)
+  next.onclick = () => move(1)
+  back.onclick = () => move(-1)
   controls.hidden = false
 
-  // As miniaturas continuam simétricas. A sequência é finita e termina no convite.
-  function offset(index, selected) {
-    const distance = (index - selected + count) % count
-    return distance > count / 2 ? distance - count : distance
-  }
+  // O convite ocupa a última posição. Não há retorno automático ao primeiro vídeo.
   function render(index) {
     if (index === current) return
-    const direction = current === -1 ? 0 : Math.sign(index - current)
+    const refocus = track.contains(document.activeElement) || finale.contains(document.activeElement) ||
+      (index === count && controls.contains(document.activeElement))
+    stopVideo()
     current = index
-    const selected = Math.min(current, count - 1)
     const atEnd = current === count
-    lastDot.setAttribute('aria-current', String(atEnd))
-    finale.inert = !atEnd
-    track.inert = atEnd
-    // A troca sempre se completa, mesmo quando a roda para entre duas posições.
     pin.classList.toggle('at-end', atEnd)
-    if (atEnd) player?.pause()
-    cards.forEach(({ card, dot, pick }, index) => {
-      const slot = offset(index, selected)
-      const old = Number(card.dataset.slot)
-      // Ao contornar o carrossel, a miniatura reaparece na borda oposta.
-      card.classList.toggle('recycled', !direction || (slot - old) * direction > 0)
-      card.dataset.slot = Math.abs(slot) > 2 ? 'out' : String(slot)
-      card.setAttribute('aria-hidden', String(slot !== 0))
-      dot.setAttribute('aria-current', String(!atEnd && slot === 0))
-      pick.hidden = slot === 0
+    pin.classList.toggle('vertical', !!items[current]?.vertical)
+    finale.inert = !atEnd
+    track.inert = controls.inert = atEnd
+    previous.disabled = current === 0
+    next.setAttribute('aria-label', current === count - 1 ? 'Ver convite para o workshop' : 'Próximo relato')
+    cards.forEach(({card, dot}, i) => {
+      card.dataset.slot = String(Math.sign(i - Math.min(current, count - 1)))
+      card.inert = i !== current
+      dot.setAttribute('aria-current', String(i === current))
     })
-    const { card } = cards[selected]
-    if (displayed !== selected) {
-      selectMedia(card, items[selected])
-      displayed = selected
-    }
-    if (direction) status.textContent = atEnd ? 'Ingresso do workshop por R$ 27,90' : card.getAttribute('aria-label')
-    if (direction && !atEnd && motion()) {
-      const copy = card.querySelector('.story-copy')
-      copy.getAnimations().forEach(animation => animation.cancel())
-      copy.animate([{ transform: 'translateX(' + direction * 70 + 'px)', opacity: .05 },
-        { transform: 'translateX(0)', opacity: 1 }], { duration: 580, easing: 'cubic-bezier(.22,1,.36,1)' })
+    status.textContent = atEnd ? 'Agora é a sua vez. Ingresso por R$ 27,90.' : cards[current].card.getAttribute('aria-label')
+    if (refocus) {
+      const target = atEnd ? finale.querySelector('.cta') : cards[current].play
+      target.focus({preventScroll:true})
     }
   }
 
   // A posição vertical é a única fonte de progresso. O sticky solta naturalmente
   // nas duas extremidades, inclusive com toque, barra de rolagem ou Page Down.
   const lead = .2
-  const steps = lead + count + .5
+  const steps = lead + count + .75
+  const timeline = CSS.supports('view-timeline-name: --stories') &&
+    CSS.supports('animation-range: contain 10% contain 90%')
+  if (timeline) {
+    section.classList.add('scroll-lights')
+    section.style.setProperty('--lights-start', 100 * lead / steps + '%')
+    section.style.setProperty('--lights-end', 100 * (lead + count) / steps + '%')
+  }
   const clamp = value => Math.max(0, Math.min(count, value))
   function paint(progress) {
     const p = clamp(progress)
     render(Math.round(p))
+    if (timeline && pinned) return
     const shift = motion() ? p / count : 0
     if (shift === lastShift) return
     lastShift = shift
@@ -151,33 +149,37 @@ function setupStories(section, items) {
   }
   function readScroll() {
     frame = 0
-    if (!pinned) return
-    const rect = section.getBoundingClientRect()
-    const distance = rect.height - pin.offsetHeight
-    if (distance > 0) paint(-rect.top / distance * steps - lead)
+    if (!pinned || distance <= 0 || window.innerWidth !== pageWidth) return
+    const offset = -section.getBoundingClientRect().top
+    insideSequence = offset >= -1 && offset <= distance + 1
+    paint(offset / distance * steps - lead)
   }
   function onScroll() {
-    if (pinned && !frame) frame = requestAnimationFrame(readScroll)
+    if (inView && pinned && !frame) frame = requestAnimationFrame(readScroll)
   }
+  section.style.setProperty('--runway', 'calc(' + steps + ' * clamp(250px,42svh,420px))')
   function layout() {
-    const space = Math.max(title.offsetHeight + parseFloat(getComputedStyle(title).marginBottom),
-      controls.offsetHeight + parseFloat(getComputedStyle(controls).marginTop))
-    // Em telas muito baixas ou com zoom, nunca cortar o texto ou prender o usuário.
-    pinned = !reduced.matches && deck.offsetHeight + 2 * space <= window.innerHeight + 1
+    // Ao virar o celular, a posição anterior em pixels pode apontar para outro vídeo.
+    const realign = pinned && insideSequence && pageWidth !== window.innerWidth
+    pageWidth = window.innerWidth
+    const space = title.offsetHeight + parseFloat(getComputedStyle(title).marginBottom) +
+      controls.offsetHeight + parseFloat(getComputedStyle(controls).marginTop)
+    pinned = !reduced.matches && deck.offsetHeight + space + 12 <= window.innerHeight
     section.classList.toggle('pinned', pinned)
-    section.style.setProperty('--runway', 'calc(' + steps + ' * clamp(250px,42svh,420px))')
-    if (pinned) readScroll()
+    distance = pinned ? section.getBoundingClientRect().height - pin.offsetHeight : 0
+    if (pinned && realign) scrollToStory(current)
+    else if (pinned) readScroll()
     else paint(Math.max(0, current))
   }
   function seek(index) {
-    const next = clamp(index)
-    if (next === current) return
-    if (!pinned) {
-      paint(next)
-      return
-    }
+    const targetIndex = clamp(index)
+    if (targetIndex === current) return
+    if (pinned) scrollToStory(targetIndex)
+    else paint(targetIndex)
+  }
+  function scrollToStory(index) {
     const rect = section.getBoundingClientRect()
-    const target = window.scrollY + rect.top + (next + lead) / steps * (rect.height - pin.offsetHeight)
+    const target = window.scrollY + rect.top + (index + lead) / steps * distance
     const request = new CustomEvent('story-seek', { detail: target, cancelable: true })
     if (document.dispatchEvent(request)) window.scrollTo({ top: target, behavior: 'instant' })
     readScroll()
@@ -185,9 +187,17 @@ function setupStories(section, items) {
   function move(step) { seek(current + step) }
   // Reservar o espaço antes de calcular as âncoras do Lenis. Só as capas são adiadas.
   function loadCovers() {
-    cards.forEach(({card}, i) => { card.querySelector('img').src = items[i].capa })
+    cards.forEach(({play, dot}, i) => {
+      play.querySelector('img').src = dot.querySelector('img').src = items[i].capa
+    })
   }
   if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting
+      if (!inView) insideSequence = false
+      pin.classList.toggle('in-view', inView)
+      if (inView) onScroll()
+    }, { rootMargin: '120px 0px' }).observe(section)
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return
       observer.disconnect()
@@ -209,7 +219,7 @@ function setupStories(section, items) {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
     event.preventDefault()
     move(event.key === 'ArrowLeft' ? -1 : 1)
-    if (dots.contains(event.target)) dots.children[current].focus({ preventScroll: true })
+    if (dots.contains(event.target) && current < count) dots.children[current].focus({ preventScroll: true })
   })
 
   // A página conserva o gesto vertical. Só capturamos o ponteiro após detectar arrasto horizontal.
@@ -228,7 +238,7 @@ function setupStories(section, items) {
       deck.classList.add('dragging')
     }
     drag.dx = dx
-    if (motion()) deck.style.translate = Math.max(-96, Math.min(dx * .6, 96)) + 'px'
+    if (motion() && !(current === 0 && dx > 0 || current === count && dx < 0)) deck.style.translate = Math.max(-96, Math.min(dx * .6, 96)) + 'px'
   })
   function release(event) {
     // O toque começa capturado pela imagem. A transferência para o deck também emite este evento.
@@ -238,7 +248,11 @@ function setupStories(section, items) {
     drag = null
     deck.classList.remove('dragging')
     deck.style.translate = ''
-    if (event.type === 'pointerup' && Math.abs(dx) >= 32) move(dx < 0 ? 1 : -1)
+    if (event.type !== 'pointerup') return
+    if (Math.abs(dx) >= 32) move(dx < 0 ? 1 : -1)
+    // Depois de um arrasto, o navegador pode suprimir o próximo clique sintetizado.
+    // O toque simples usa o próprio pointerup. playVideo ignora cliques duplicados.
+    else if (!dx && event.pointerType === 'touch' && event.target.closest('.story-play')) playVideo(current)
   }
   for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) deck.addEventListener(name, release)
 

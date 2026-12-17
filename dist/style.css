@@ -23,8 +23,8 @@ a{text-decoration:none}
 header{border-bottom:1px solid #222;position:relative;background:black;z-index:5}
 .header-in,footer .wrap,.total{display:flex;align-items:center;justify-content:space-between}
 .header-in{height:var(--head)}
-.logo{width:clamp(124px,10.3vw,164px);display:block;overflow:hidden}
-.logo img{width:149%;max-width:none;margin:-6.1% -24.5% -5.2%;height:auto}
+.logo{width:clamp(138px,11.5vw,172px);display:block;overflow:hidden}
+.logo img{width:134.23%;max-width:none;margin:-5.2% -16.2% -5.96%;height:auto;mix-blend-mode:screen}
 nav{display:flex;align-items:center;gap:clamp(28px,3.2vw,56px);font-size:.94rem;color:#dedede}
 nav a,footer a,summary{transition:color .2s}
 nav a:hover,footer a:hover,summary:hover{color:var(--yellow)}
@@ -87,7 +87,7 @@ details p{font-size:1rem;margin:-5px 0 25px;max-width:54ch}
 .faq{align-items:start;grid-template-columns:.75fr 1.2fr}
 footer{border-top:1px solid var(--stroke);font-size:.95rem;color:#c5c5c8}
 footer .wrap{padding-block:40px;gap:25px}
-footer .logo{width:112px}
+footer .logo{width:138px}
 footer small{font-size:.875rem}
 dialog{width:min(92%,470px);padding:40px 32px 32px;border:1px solid #3a3a3c;border-radius:18px;background:#101010;color:#fff}
 dialog::backdrop{background:#000b;backdrop-filter:blur(7px)}
@@ -112,7 +112,7 @@ nav.open{display:block}nav a{display:block;font-size:1rem;padding:14px 0;border-
 }
 @media(max-width:760px){
 .wrap{width:calc(100% - 40px);max-width:540px}
-.header-in{height:70px;max-width:none}.logo{width:106px}
+.header-in{height:70px;max-width:none}.logo{width:120px}
 .split,.sale .split,.faq{grid-template-columns:1fr;gap:36px;padding-block:70px}
 .photo{height:auto;aspect-ratio:1.6}.photo img{object-position:50% 46%}
 .learn-copy{padding:0}
@@ -131,7 +131,7 @@ dialog{padding:38px 22px 24px}
 }
 @media(max-width:375px){
 .wrap{width:calc(100% - 32px)}
-.logo{width:89px}
+.logo{width:112px}
 #menu{margin-left:4px}
 }
 @media(prefers-reduced-motion:reduce){
@@ -148,8 +148,4 @@ dialog{padding:38px 22px 24px}
  .header-in{gap:7px}
  #menu{margin-left:2px;flex-shrink:0}
  .faq h2 em{display:block}
-}
-@media(max-width:359px){
-
- .header-in .logo{width:82px}
 }

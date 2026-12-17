@@ -7,31 +7,21 @@ const WORKSHOP = {
   formato: ""
 };
 
-// Deixe video vazio até receber cada gravação. Campos opcionais: nome, detalhe, legendas.
+// A ordem da lista também define a sequência da rolagem e da reprodução.
 const RELATOS = [
   {
-    titulo: "A primeira negociação",
-    resumo: "O que perguntar ao vendedor no primeiro contato?",
-    capa: "assets/relatos/chaves.webp", video: ""
+    titulo: "Rennan Zampieri ao volante",
+    duracao: "1:30", vertical: true,
+    capa: "assets/relatos/relato-5575.webp", video: "assets/relatos/relato-5575.mp4"
   },
   {
-    titulo: "A escolha do carro",
-    resumo: "Como identificar um anúncio que vale uma visita?",
-    capa: "assets/relatos/escolha.webp", video: ""
+    titulo: "Rennan Zampieri na praia",
+    duracao: "1:23",
+    capa: "assets/relatos/relato-5165.webp", video: "assets/relatos/relato-5165.mp4"
   },
   {
-    titulo: "O dia da visita",
-    resumo: "O que muda na decisão de compra depois de ver o carro de perto?",
-    capa: "assets/relatos/vistoria.webp", video: ""
-  },
-  {
-    titulo: "A hora da proposta",
-    resumo: "Até onde vale subir a oferta sem perder a margem de revenda?",
-    capa: "assets/relatos/proposta.webp", video: ""
-  },
-  {
-    titulo: "A hora da revenda",
-    resumo: "Depois de descontar os gastos com o carro, quanto sobrou da venda?",
-    capa: "assets/relatos/estrada.webp", video: ""
+    titulo: "Vivendo e não sobrevivendo",
+    duracao: "0:39",
+    capa: "assets/relatos/relato-5730.webp", video: "assets/relatos/relato-5730.mp4"
   }
-];
+]
