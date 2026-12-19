@@ -1,4 +1,4 @@
-function setupStories(section, items) {
+export function setupStories(section, items, lead, steps) {
   const count = items.length
   if (!count) {
     section.hidden = true
@@ -24,7 +24,7 @@ function setupStories(section, items) {
   let current = -1
   let pinned = false
   let insideSequence = false
-  let pageWidth = window.innerWidth
+  let pageWidth
   let inView = !('IntersectionObserver' in window)
   let distance = 0
   let frame = 0
@@ -127,8 +127,6 @@ function setupStories(section, items) {
 
   // A posição vertical é a única fonte de progresso. O sticky solta naturalmente
   // nas duas extremidades, inclusive com toque, barra de rolagem ou Page Down.
-  const lead = .2
-  const steps = lead + count + .75
   const timeline = CSS.supports('view-timeline-name: --stories') &&
     CSS.supports('animation-range: contain 10% contain 90%')
   if (timeline) {
@@ -157,7 +155,8 @@ function setupStories(section, items) {
   function onScroll() {
     if (inView && pinned && !frame) frame = requestAnimationFrame(readScroll)
   }
-  section.style.setProperty('--runway', 'calc(' + steps + ' * clamp(250px,42svh,420px))')
+  // O ResizeObserver entrega as medidas depois do layout do navegador.
+  // Ler toda a geometria antes de alterar classes ou trocar o vídeo.
   function layout() {
     // Ao virar o celular, a posição anterior em pixels pode apontar para outro vídeo.
     const realign = pinned && insideSequence && pageWidth !== window.innerWidth
@@ -165,7 +164,14 @@ function setupStories(section, items) {
     const space = title.offsetHeight + parseFloat(getComputedStyle(title).marginBottom) +
       controls.offsetHeight + parseFloat(getComputedStyle(controls).marginTop)
     pinned = !reduced.matches && deck.offsetHeight + space + 12 <= window.innerHeight
-    section.classList.toggle('pinned', pinned)
+    if (pinned !== section.classList.contains('pinned')) {
+      section.classList.toggle('pinned', pinned)
+      // Mudar o modo altera a altura da seção. Medir no próximo layout.
+      if (pinned) {
+        if (!('ResizeObserver' in window)) requestAnimationFrame(layout)
+        return
+      }
+    }
     distance = pinned ? section.getBoundingClientRect().height - pin.offsetHeight : 0
     if (pinned && realign) scrollToStory(current)
     else if (pinned) readScroll()
@@ -204,15 +210,19 @@ function setupStories(section, items) {
       loadCovers()
     }, {rootMargin: '450px'})
     observer.observe(deck)
-  } else loadCovers()
-  layout()
+  } else {
+    pin.classList.add('in-view')
+    loadCovers()
+  }
   window.addEventListener('scroll', onScroll, { passive: true })
-  window.addEventListener('resize', layout)
-  reduced.addEventListener('change', layout)
+  const scheduleLayout = () => requestAnimationFrame(layout)
+  reduced.addEventListener('change', scheduleLayout)
   if ('ResizeObserver' in window) {
     const size = new ResizeObserver(layout)
-    size.observe(deck)
-    size.observe(title)
+    for (const el of [section, pin, deck, title, controls]) size.observe(el)
+  } else {
+    scheduleLayout()
+    window.addEventListener('resize', scheduleLayout)
   }
   section.addEventListener('keydown', event => {
     if (event.target.closest('video') || event.altKey || event.ctrlKey || event.metaKey) return
@@ -279,5 +289,3 @@ function setupStories(section, items) {
     }).observe(deck)
   }
 }
-
-setupStories(document.getElementById('relatos'), RELATOS)

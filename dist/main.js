@@ -2,8 +2,10 @@ const $ = s => document.querySelector(s)
 const all = s => document.querySelectorAll(s)
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const mouse = matchMedia('(hover: hover) and (pointer: fine)')
+const compactMenu = matchMedia('(max-width:900px)')
 const nav = $('#nav'), menu = $('#menu')
 function toggleMenu(open){
+  if(open) prepareMenu()
   nav.classList.toggle('open',open)
   menu.setAttribute('aria-expanded',String(open))
   menu.setAttribute('aria-label',open?'Fechar menu':'Abrir menu')
@@ -77,7 +79,14 @@ function prepareText(element) {
     element.classList.add('entering')
   })
 }
-for (const element of all('nav a, h1')) prepareText(element)
+prepareText($('h1'))
+// Preparar o menu antes de exibi-lo, inclusive ao sair da largura de celular.
+function prepareMenu() {
+  compactMenu.removeEventListener('change', prepareMenu)
+  for (const link of all('nav a:not([aria-label])')) prepareText(link)
+}
+if (compactMenu.matches) compactMenu.addEventListener('change', prepareMenu)
+else prepareMenu()
 for (const heading of all('h2')) once(heading, () => prepareText(heading), '300px')
 
 // Um giro completo por passagem, mesmo se o ponteiro já estiver em outra letra.
@@ -147,6 +156,30 @@ for(const el of all('.learn-copy,.photo,#stories-title,.offer,.faq>div')) once(e
   if (!reduced.matches && !document.body.classList.contains('paused')) el.classList.add('reveal')
 },'0px 0px 40px')
 once($('#pass'),()=>import('./pass.js').then(m=>m.setup()).catch(()=>{}),'520px')
+
+// Reservar o percurso antes de seguir âncoras, mesmo sem baixar o carrossel.
+const stories = $('#relatos')
+const lead = .2
+const steps = lead + RELATOS.length + .75
+function reserveStories() {
+  stories.hidden = !RELATOS.length
+  stories.classList.toggle('pinned', !reduced.matches && RELATOS.length > 0)
+}
+stories.style.setProperty('--runway', 'calc(' + steps + ' * clamp(250px,42svh,420px))')
+reserveStories()
+reduced.addEventListener('change', reserveStories)
+once(stories, async () => {
+  try {
+    const { setupStories } = await import('./relatos.js')
+    setupStories(stories, RELATOS, lead, steps)
+  } catch (error) {
+    // Não deixar várias telas vazias se a conexão cair antes de baixar o módulo.
+    stories.hidden = true
+    console.error(error)
+  } finally {
+    reduced.removeEventListener('change', reserveStories)
+  }
+}, '650px 0px')
 
 // No toque a inércia e as âncoras são nativas. Só iniciar o loop do Lenis para mouse.
 function enableScroll() {

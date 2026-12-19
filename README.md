@@ -26,6 +26,8 @@ O player só carrega o MP4 selecionado após o toque na capa. A troca de relato 
 
 ## Manutenção
 
+Depois de editar os estilos em `dist/`, execute `npm run build:css` antes de testar ou publicar. O comando minifica as cinco folhas e atualiza apenas o bloco `site-css` em `dist/index.html`. A animação de entrada fica em `text-entry.css` e a interação com o ponteiro em `text-hover.css`. Mantenha o HTML gerado no mesmo commit dos estilos.
+
 O ingresso é uma ilustração com duas faces e um código de barras decorativo. Os dados de venda e a emissão de ingressos pertencem ao checkout externo. A arte utiliza Canvas 2D em `dist/pass.js`. Em telas pequenas ou de toque, o ingresso gira em CSS. Em telas maiores com mouse, o módulo de cena Three.js carrega sob demanda. Após mudanças em `src/three-pass.js`, instale as dependências com npm ci e execute npm run build:ticket para atualizar o módulo distribuído.
 
 O site carrega o Lenis para mouse e mantém a rolagem nativa no toque. A preferência de movimento reduzido desativa o Lenis. Após alterações em `src/scroll.js`, execute `npm run build:scroll` para atualizar `dist/scroll.js`. Nos relatos, os navegadores com suporte a `view-timeline` sincronizam as luzes com a rolagem em CSS. Nos demais, `dist/relatos.js` calcula o deslocamento.

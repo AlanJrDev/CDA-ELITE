@@ -7,6 +7,7 @@
     "three": "0.180.0"
   },
   "scripts": {
+    "build:css": "node src/build-styles.mjs",
     "build:ticket": "esbuild src/three-pass.js --bundle --minify --format=esm --outfile=dist/three-pass.js",
     "build:scroll": "esbuild src/scroll.js --bundle --minify --format=esm --outfile=dist/scroll.js"
   },

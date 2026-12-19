@@ -44,10 +44,11 @@
 }
 .light-trail {
   right: -85%;
-  background: url(assets/relatos/neon.svg) repeat-x 0 50% / auto 100%;
+  background: repeat-x 0 50% / auto 100%;
   filter: drop-shadow(0 0 7px #ffa600);
   mask-image: linear-gradient(transparent 2%,#000 29% 76%,transparent 99%);
 }
+.in-view .light-trail { background-image: url(assets/relatos/neon.svg) }
 .light-grid {
   inset: 32% -40% 32% -15%;
   background: repeating-linear-gradient(112deg,#ffc4004d 0 4px,transparent 4px 24px);

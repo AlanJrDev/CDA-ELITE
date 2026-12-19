@@ -25,9 +25,9 @@ function makePass(back,logo,car,width){
    ctx.font='700 '+size+'px '+font
    ctx.fillStyle=color;ctx.fillText(s,x,y)
  }
- // Proporções da arte original no arquivo de 1600 × 533.
+ // Incluir a margem preta no destino para manter a marca inteira com qualquer srcset.
  ctx.globalCompositeOperation='screen'
- ctx.drawImage(logo,193,62,1192,400,60,39,274,92)
+ ctx.drawImage(logo,16,25,368,123)
  ctx.globalCompositeOperation='source-over'
  print('W O R K S H O P',814,100,29,yellow,'Manrope')
  ctx.fillStyle='#ffffff42';ctx.fillRect(64,163,1012,2)
